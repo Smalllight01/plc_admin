@@ -383,6 +383,15 @@ export const deviceService = {
     }>>('/api/devices/protocol-info')
     return response.data.data!
   },
+
+  /**
+   * 扫描所有设备状态
+   * @returns 扫描结果
+   */
+  async scanAllDevices(): Promise<any> {
+    const response = await apiClient.post('/api/devices/scan')
+    return response.data
+  },
 }
 
 /**
@@ -501,7 +510,24 @@ export const dataService = {
     const response = await apiClient.get(
       `/api/data/anomalies?${searchParams.toString()}`
     )
-    
+
+    return response.data
+  },
+
+  /**
+   * 生成分析报告
+   * @param params 报告参数
+   * @returns 报告生成结果
+   */
+  async generateReport(params: {
+    type: string;
+    time_range?: string;
+    format?: string;
+    device_id?: number;
+    group_id?: number;
+    analysis_mode?: string;
+  }): Promise<any> {
+    const response = await apiClient.post<ApiResponse<any>>('/api/data/export-report', params)
     return response.data
   },
 }
@@ -562,6 +588,47 @@ export const dashboardService = {
   async getDashboardStats(): Promise<DashboardStats> {
     const response = await apiClient.get<ApiResponse<DashboardStats>>('/api/dashboard/stats')
     return response.data.data!
+  },
+
+  /**
+   * 扫描所有设备状态
+   * @returns 扫描结果
+   */
+  async scanAllDevices(): Promise<any> {
+    const response = await apiClient.post('/api/devices/scan')
+    return response.data
+  },
+
+  /**
+   * 生成报告
+   * @param params 报告参数
+   * @returns 报告生成结果
+   */
+  async generateReport(params: {
+    type: string;
+    time_range?: string;
+    format?: string;
+    device_id?: number;
+    group_id?: number;
+  }): Promise<any> {
+    const response = await apiClient.post<ApiResponse<any>>('/api/data/export-report', params)
+    return response.data
+  },
+
+  /**
+   * 导出统计数据
+   * @param params 导出参数
+   * @returns 导出结果
+   */
+  async exportReport(params: {
+    type?: string;
+    format?: string;
+    time_range?: string;
+    device_id?: number;
+    group_id?: number;
+  }): Promise<any> {
+    const response = await apiClient.post<ApiResponse<any>>('/api/data/export', params)
+    return response.data
   },
 }
 

@@ -16,7 +16,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from concurrent.futures import ThreadPoolExecutor
 
 from config import config
-from database import db_manager
+from database_unified import db_manager
 from models import Device, CollectLog
 from config_validator import ConfigValidator
 import json
@@ -596,6 +596,7 @@ class PLCCollector:
     
     def _collect_device_data(self, device: Device):
         """采集单个设备数据（支持增强的地址配置）"""
+
         try:
             # 获取设备基本信息，避免会话绑定问题
             device_id = device.id

@@ -11,7 +11,7 @@ from loguru import logger
 from sqlalchemy.exc import IntegrityError
 
 from auth import get_current_user, get_admin_user, get_super_admin_user, check_admin_permission, check_group_permission
-from database import db_manager
+from database_unified import db_manager
 from models import User, Group
 
 # Pydantic 模型定义

@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from auth import get_current_user
-from database import db_manager
+from database_unified import db_manager
 from models import Device, User, Group
 
 # 创建路由器

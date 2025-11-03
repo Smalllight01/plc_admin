@@ -11,7 +11,7 @@ from functools import wraps
 from loguru import logger
 
 from config import config
-from database import db_manager
+from database_unified import db_manager
 from models import User
 
 class AuthManager:

@@ -43,6 +43,19 @@ export function AuthGuard({
     return () => clearTimeout(timer)
   }, [])
 
+  // 监听API拦截器触发的登出事件
+  useEffect(() => {
+    const handleAuthLogout = () => {
+      router.push('/login')
+    }
+
+    window.addEventListener('auth:logout', handleAuthLogout)
+    
+    return () => {
+      window.removeEventListener('auth:logout', handleAuthLogout)
+    }
+  }, [router])
+
   useEffect(() => {
     // 等待状态恢复完成
     if (!hasHydrated) return
@@ -173,9 +186,5 @@ export function AuthGuard({
     return <>{children}</>
   }
 
-  return (
-    <MainLayout>
-      {children}
-    </MainLayout>
-  )
+  return <>{children}</>
 }

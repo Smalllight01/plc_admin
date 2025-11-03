@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/store/auth'
@@ -31,6 +31,7 @@ interface SidebarProps {
  */
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   const pathname = usePathname()
+  const router = useRouter()
   const { user } = useAuthStore()
 
   // 导航菜单项配置
@@ -53,51 +54,58 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       href: '/devices',
       icon: HardDrive,
       description: '管理PLC设备',
-      requireAdmin: true,
-    },
-    {
-      title: '实时数据',
-      href: '/realtime',
-      icon: Activity,
-      description: '查看实时采集数据',
-    },
-    {
-      title: '历史数据',
-      href: '/history',
-      icon: Database,
-      description: '查看历史数据记录',
-    },
-    {
-      title: '数据统计',
-      href: '/statistics',
-      icon: BarChart3,
-      description: '数据分析和统计',
     },
     {
       title: '用户管理',
       href: '/users',
       icon: Users,
       description: '管理系统用户',
-      requireSuperAdmin: true,
+      requireAdmin: true,
+    },
+    {
+      title: '实时数据',
+      href: '/realtime',
+      icon: Activity,
+      description: '查看实时数据',
+    },
+    {
+      title: '历史数据',
+      href: '/history',
+      icon: Database,
+      description: '查看历史数据',
+    },
+    {
+      title: '数据统计',
+      href: '/statistics',
+      icon: TrendingUp,
+      description: '数据统计分析',
     },
     {
       title: '系统设置',
       href: '/settings',
       icon: Settings,
-      description: '系统配置和设置',
-      requireSuperAdmin: true,
+      description: '系统配置',
+      requireAdmin: true,
+    },
+    {
+      title: '测试页面',
+      href: '/test',
+      icon: BarChart3,
+      description: '测试功能页面',
     },
   ]
 
   /**
-   * 检查用户是否有权限访问菜单项
+   * 检查用户是否有权限访问某个菜单项
    */
-  const hasPermission = (item: any): boolean => {
-    if (item.requireSuperAdmin && user?.role !== 'super_admin') {
+  const hasPermission = (item: typeof navigationItems[0]) => {
+    if (!user) return false
+    
+    if (item.requireSuperAdmin && user.role !== 'super_admin') {
       return false
     }
     
-    if (item.requireAdmin && user?.role !== 'admin' && user?.role !== 'super_admin') {
+    if (item.requireAdmin && !['super_admin', 'admin'].includes(user.role)) {
       return false
     }
     
@@ -105,13 +113,46 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   }
 
   /**
-   * 检查菜单项是否为当前活动项
+   * 判断当前路径是否激活
    */
-  const isActive = (href: string): boolean => {
+  const isActive = (href: string) => {
     if (href === '/') {
       return pathname === '/'
     }
     return pathname.startsWith(href)
+  }
+
+  /**
+   * 处理导航点击事件
+   * 添加调试信息和确保客户端路由
+   */
+  const handleNavClick = (href: string, title: string) => {
+    console.log(`[SPA Navigation] 点击导航: ${title} -> ${href}`)
+    console.log(`[SPA Navigation] 当前路径: ${pathname}`)
+    
+    // 如果是相同路径，不进行导航
+    if (pathname === href) {
+      console.log(`[SPA Navigation] 已在目标页面，跳过导航`)
+      return
+    }
+
+    try {
+      // 触发路由开始事件
+      window.dispatchEvent(new CustomEvent('route:start'))
+      
+      // 使用Next.js路由进行客户端导航
+      router.push(href)
+      console.log(`[SPA Navigation] 路由导航成功: ${href}`)
+      
+      // 延迟触发路由完成事件
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('route:complete'))
+      }, 100)
+    } catch (error) {
+      console.error(`[SPA Navigation] 路由导航失败:`, error)
+      // 触发路由完成事件，即使失败也要清除加载状态
+      window.dispatchEvent(new CustomEvent('route:complete'))
+    }
   }
 
   return (
@@ -163,60 +204,62 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
             {navigationItems
               .filter(item =>
                 hasPermission(item) &&
-                ['仪表板', '分组管理', '设备管理', '实时数据'].includes(item.title)
+                ['仪表板', '分组管理', '设备管理', '实时数据', '测试页面'].includes(item.title)
               )
               .map((item, index) => {
                 const Icon = item.icon
                 const active = isActive(item.href)
 
                 return (
-                  <li key={item.href}>
-                    <Link href={item.href}>
-                      <div
-                        className={cn(
-                          'group flex items-center justify-between px-3 py-2 rounded-xl transition-all duration-200',
-                          active
-                            ? 'bg-card/80 backdrop-blur ring-1 ring-white/10 text-white'
-                            : 'text-white/70 hover:text-white hover:bg-white/5'
-                        )}
-                      >
-                        <div className="flex items-center gap-3">
-                          {!collapsed && active && (
-                            <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-accent/20 ring-1 ring-accent/30">
-                              <Icon className="w-4 h-4 text-accent" />
-                            </span>
-                          )}
-                          {!collapsed && !active && (
-                            <Icon className="w-5 h-5" />
-                          )}
-                          {collapsed && (
-                            <span className={cn(
-                              'inline-flex h-6 w-6 items-center justify-center rounded-lg',
-                              active
-                                ? 'bg-accent/20 ring-1 ring-accent/30'
-                                : 'bg-white/10'
-                            )}>
-                              <Icon className={cn(
-                                'w-4 h-4',
-                                active ? 'text-accent' : 'text-white/70'
-                              )} />
-                            </span>
-                          )}
-                          {!collapsed && (
-                            <span className="text-sm font-medium">
-                              {item.title}
-                            </span>
-                          )}
-                        </div>
-                        {!collapsed && active && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-white/70 font-medium">
-                            Active
-                          </span>
-                        )}
-                      </div>
-                    </Link>
-                  </li>
-                )
+                   <li key={item.href}>
+                     <button
+                       onClick={(e) => {
+                         e.preventDefault()
+                         handleNavClick(item.href, item.title)
+                       }}
+                       className={cn(
+                         'w-full group flex items-center justify-between px-3 py-2 rounded-xl transition-all duration-200 cursor-pointer',
+                         active
+                           ? 'bg-card/80 backdrop-blur ring-1 ring-white/10 text-white'
+                           : 'text-white/70 hover:text-white hover:bg-white/5'
+                       )}
+                     >
+                       <div className="flex items-center gap-3">
+                         {!collapsed && active && (
+                           <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-accent/20 ring-1 ring-accent/30">
+                             <Icon className="w-4 h-4 text-accent" />
+                           </span>
+                         )}
+                         {!collapsed && !active && (
+                           <Icon className="w-5 h-5" />
+                         )}
+                         {collapsed && (
+                           <span className={cn(
+                             'inline-flex h-6 w-6 items-center justify-center rounded-lg',
+                             active
+                               ? 'bg-accent/20 ring-1 ring-accent/30'
+                               : 'bg-white/10'
+                           )}>
+                             <Icon className={cn(
+                               'w-4 h-4',
+                               active ? 'text-accent' : 'text-white/70'
+                             )} />
+                           </span>
+                         )}
+                         {!collapsed && (
+                           <span className="text-sm font-medium">
+                             {item.title}
+                           </span>
+                         )}
+                       </div>
+                       {!collapsed && active && (
+                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-white/70 font-medium">
+                           Active
+                         </span>
+                       )}
+                     </button>
+                   </li>
+                 )
               })}
           </ul>
         </div>
@@ -237,28 +280,30 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 const active = isActive(item.href)
 
                 return (
-                  <li key={item.href}>
-                    <Link href={item.href}>
-                      <div
-                        className={cn(
-                          'flex items-center gap-3 px-3 py-2 rounded-xl text-white/70 hover:text-white hover:bg-white/5 transition-all duration-200',
-                          active && 'bg-card/80 backdrop-blur ring-1 ring-white/10 text-white'
-                        )}
-                      >
-                        {collapsed ? (
-                          <Icon className="w-5 h-5" />
-                        ) : (
-                          <>
-                            <Icon className="w-5 h-5" />
-                            <span className="text-sm font-medium text-white/70">
-                              {item.title}
-                            </span>
-                          </>
-                        )}
-                      </div>
-                    </Link>
-                  </li>
-                )
+                   <li key={item.href}>
+                     <button
+                       onClick={(e) => {
+                         e.preventDefault()
+                         handleNavClick(item.href, item.title)
+                       }}
+                       className={cn(
+                         'w-full flex items-center gap-3 px-3 py-2 rounded-xl text-white/70 hover:text-white hover:bg-white/5 transition-all duration-200 cursor-pointer',
+                         active && 'bg-card/80 backdrop-blur ring-1 ring-white/10 text-white'
+                       )}
+                     >
+                       {collapsed ? (
+                         <Icon className="w-5 h-5" />
+                       ) : (
+                         <>
+                           <Icon className="w-5 h-5" />
+                           <span className="text-sm font-medium text-white/70">
+                             {item.title}
+                           </span>
+                         </>
+                       )}
+                     </button>
+                   </li>
+                 )
               })}
           </ul>
         </div>
@@ -279,28 +324,30 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
                 const active = isActive(item.href)
 
                 return (
-                  <li key={item.href}>
-                    <Link href={item.href}>
-                      <div
-                        className={cn(
-                          'flex items-center gap-3 px-3 py-2 rounded-xl text-white/70 hover:text-white hover:bg-white/5 transition-all duration-200',
-                          active && 'bg-card/80 backdrop-blur ring-1 ring-white/10 text-white'
-                        )}
-                      >
-                        {collapsed ? (
-                          <Icon className="w-5 h-5" />
-                        ) : (
-                          <>
-                            <Icon className="w-5 h-5" />
-                            <span className="text-sm font-medium text-white/70">
-                              {item.title}
-                            </span>
-                          </>
-                        )}
-                      </div>
-                    </Link>
-                  </li>
-                )
+                   <li key={item.href}>
+                     <button
+                       onClick={(e) => {
+                         e.preventDefault()
+                         handleNavClick(item.href, item.title)
+                       }}
+                       className={cn(
+                         'w-full flex items-center gap-3 px-3 py-2 rounded-xl text-white/70 hover:text-white hover:bg-white/5 transition-all duration-200 cursor-pointer',
+                         active && 'bg-card/80 backdrop-blur ring-1 ring-white/10 text-white'
+                       )}
+                     >
+                       {collapsed ? (
+                         <Icon className="w-5 h-5" />
+                       ) : (
+                         <>
+                           <Icon className="w-5 h-5" />
+                           <span className="text-sm font-medium text-white/70">
+                             {item.title}
+                           </span>
+                         </>
+                       )}
+                     </button>
+                   </li>
+                 )
               })}
           </ul>
         </div>

@@ -67,7 +67,7 @@ export const deviceService = {
       protocol: data.protocol,
       ip_address: data.ip_address, // 修正字段名
       port: data.port,
-      addresses: typeof data.addresses === 'string' ? JSON.parse(data.addresses) : data.addresses, // 确保发送数组而不是JSON字符串
+      addresses: data.addresses || [], // 直接发送数组
       group_id: data.group_id || 1, // 如果没有选择分组，默认使用分组1
       description: data.description || '',
       is_active: data.is_active !== undefined ? data.is_active : true
@@ -86,7 +86,7 @@ export const deviceService = {
     // 处理addresses字段，确保发送数组格式
     const backendData = {
       ...data,
-      addresses: data.addresses && typeof data.addresses === 'string' ? JSON.parse(data.addresses) : data.addresses
+      addresses: data.addresses || [] // 直接发送数组
     }
     const response = await apiClient.put<ApiResponse<Device>>(`/api/devices/${id}`, backendData)
     return response.data.data!

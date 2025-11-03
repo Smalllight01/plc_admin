@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { AuthGuard } from '@/components/auth/auth-guard'
+import { MainLayout } from '@/components/layout/main-layout'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -572,5 +574,8 @@ export default function DataPage() {
             </div>
           </div>
         </div>
+        </div>
+      </MainLayout>
+    </AuthGuard>
   )
 }

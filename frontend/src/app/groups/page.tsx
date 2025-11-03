@@ -249,8 +249,7 @@ export default function GroupsPage() {
   const isLoading_ = isLoading || createMutation.isPending || updateMutation.isPending || deleteMutation.isPending
 
   return (
-    
-        <div className="w-full max-w-none p-6 space-y-6">
+        <div className="w-full max-w-none space-y-6 lg:space-y-8">
           {/* 页面标题 - Novara风格 */}
           <div className="animate-[fadeInUp_0.6s_ease-out_0.5s_both]">
             <div className="flex items-center justify-between gap-4">
@@ -694,7 +693,5 @@ export default function GroupsPage() {
             </DialogContent>
           </Dialog>
         </div>
-    
- 
   )
 }

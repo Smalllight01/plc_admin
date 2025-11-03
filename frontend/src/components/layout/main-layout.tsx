@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Sidebar } from './sidebar'
 import { Header } from './header'
+import { RouteLoading } from './route-loading'
 import { cn } from '@/lib/utils'
 
 interface MainLayoutProps {
@@ -68,6 +69,9 @@ export function MainLayout({ children }: MainLayoutProps) {
 
   return (
     <div className="h-screen flex overflow-hidden bg-zinc-900">
+      {/* 路由切换加载指示器 */}
+      <RouteLoading />
+      
       {/* 移动端遮罩层 - Novara风格 */}
       {isMobile && mobileMenuOpen && (
         <div

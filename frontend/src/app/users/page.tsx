@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -314,7 +314,7 @@ export default function UsersPage() {
   const isLoading_ = isLoading || createMutation.isPending || updateMutation.isPending || deleteMutation.isPending
 
   return (
-    <div className="w-full max-w-none p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
+        <div className="w-full max-w-none p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
           {/* 页面标题 - Novara风格 */}
           <div className="animate-[fadeInUp_0.6s_ease-out_0.5s_both]">
             <div className="flex items-center justify-between gap-4">

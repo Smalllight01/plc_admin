@@ -25,14 +25,15 @@ class Config:
     JWT_ALGORITHM = 'HS256'
     JWT_EXPIRE_HOURS = 24
     
-    # SQLite数据库配置
-    SQLITE_DATABASE_URL = os.getenv('SQLITE_DATABASE_URL', 'sqlite:///./plc_admin.db')
-    
-    # InfluxDB配置
-    INFLUXDB_URL = os.getenv('INFLUXDB_URL', 'http://localhost:8086')
-    INFLUXDB_TOKEN = os.getenv('INFLUXDB_TOKEN', '')
-    INFLUXDB_ORG = os.getenv('INFLUXDB_ORG', 'plc_org')
-    INFLUXDB_BUCKET = os.getenv('INFLUXDB_BUCKET', 'plc_data')
+    # PostgreSQL数据库配置
+    POSTGRES_HOST = os.getenv('POSTGRES_HOST', 'localhost')
+    POSTGRES_PORT = int(os.getenv('POSTGRES_PORT', 5432))
+    POSTGRES_DATABASE = os.getenv('POSTGRES_DATABASE', 'plc_admin')
+    POSTGRES_USER = os.getenv('POSTGRES_USER', 'postgres')
+    POSTGRES_PASSWORD = os.getenv('POSTGRES_PASSWORD', 'password')
+
+    # PostgreSQL数据库连接URL
+    POSTGRES_DATABASE_URL = f"postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DATABASE}"
     
     # PLC采集配置
     PLC_COLLECT_INTERVAL = int(os.getenv('PLC_COLLECT_INTERVAL', 5))  # 秒

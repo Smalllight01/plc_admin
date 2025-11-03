@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from loguru import logger
 
 from auth import auth_manager, get_current_user
-from database import db_manager
+from database_unified import db_manager
 from models import User
 
 # Pydantic 模型定义

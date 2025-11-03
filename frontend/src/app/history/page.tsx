@@ -13,6 +13,8 @@ import { Slider } from '@/components/ui/slider'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
 import { apiService } from '@/services/api'
 import { Device, Group, HistoryData } from '@/lib/api'
+import { AuthGuard } from '@/components/auth/auth-guard'
+import { MainLayout } from '@/components/layout/main-layout'
 
 /**
  * 历史数据查询参数接口
@@ -649,7 +651,7 @@ export default function HistoryPage() {
   const filteredDevices = getFilteredDevices()
 
   return (
-    <div className="w-full max-w-none p-4 sm:p-6 lg:p-8 space-y-6 animate-[fadeInUp_0.8s_ease-out_0.3s_both]">
+        <div className="w-full max-w-none p-4 sm:p-6 lg:p-8 space-y-6 animate-[fadeInUp_0.8s_ease-out_0.3s_both]">
           {/* 页面标题 - Novara风格 */}
           <div className="animate-[fadeInUp_0.6s_ease-out_0.5s_both]">
             <div className="flex items-center justify-between gap-4">

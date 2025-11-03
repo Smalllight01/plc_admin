@@ -15,7 +15,7 @@ import uvicorn
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from config import config
-from database import db_manager
+from database_unified import db_manager
 from plc_collector import PLCCollector
 from api.auth_routes import setup_auth_routes
 from api.user_routes import router as user_router
@@ -40,17 +40,20 @@ def setup_logging():
     # 配置loguru
     logger.remove()  # 移除默认处理器
     
+    # 确保日志级别是大写的
+    log_level = config.LOG_LEVEL.upper() if config.LOG_LEVEL else "INFO"
+
     # 添加控制台输出
     logger.add(
         sys.stdout,
-        level=config.LOG_LEVEL,
+        level=log_level,
         format="<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan>:<cyan>{line}</cyan> - <level>{message}</level>"
     )
-    
+
     # 添加文件输出
     logger.add(
         config.LOG_FILE,
-        level=config.LOG_LEVEL,
+        level=log_level,
         format="{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}",
         rotation="10 MB",
         retention="30 days",
@@ -114,7 +117,7 @@ def main():
         # 启动PLC采集服务
         plc_collector = PLCCollector()
         plc_collector.start()
-        
+
         # 创建应用
         app = create_app(plc_collector)
         

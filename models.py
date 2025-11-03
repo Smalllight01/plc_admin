@@ -10,6 +10,7 @@ from sqlalchemy.orm import relationship
 from datetime import datetime
 import bcrypt
 import json
+from loguru import logger
 
 Base = declarative_base()
 
@@ -132,7 +133,16 @@ class Device(Base):
     def get_address_configs(self):
         """获取完整的地址配置列表（返回配置对象列表）"""
         try:
-            addresses_data = json.loads(self.addresses) if self.addresses else []
+            # 检查addresses字段的类型，如果已经是list或dict，直接使用；如果是字符串，才进行JSON解析
+            if not self.addresses:
+                addresses_data = []
+            elif isinstance(self.addresses, (list, dict)):
+                addresses_data = self.addresses
+            elif isinstance(self.addresses, str):
+                addresses_data = json.loads(self.addresses)
+            else:
+                logger.warning(f"未知的addresses数据类型: {type(self.addresses)}")
+                addresses_data = []
 
             # 处理新格式（对象列表）
             if addresses_data and isinstance(addresses_data[0], dict):
@@ -250,8 +260,21 @@ class Device(Base):
         """转换为字典"""
         # 获取完整的地址配置对象数组
         try:
-            addresses_data = json.loads(self.addresses) if self.addresses else []
-        except (json.JSONDecodeError, TypeError):
+            # 处理addresses字段：可能是JSON字符串或已解析的列表/字典
+            if self.addresses:
+                if isinstance(self.addresses, str):
+                    # 如果是字符串，尝试解析JSON
+                    addresses_data = json.loads(self.addresses)
+                elif isinstance(self.addresses, (list, dict)):
+                    # 如果已经是列表或字典，直接使用
+                    addresses_data = self.addresses
+                else:
+                    # 其他类型，设为空列表
+                    addresses_data = []
+            else:
+                addresses_data = []
+        except (json.JSONDecodeError, TypeError) as e:
+            logger.error(f"解析设备{self.id}的addresses字段失败: {e}")
             addresses_data = []
             
         return {

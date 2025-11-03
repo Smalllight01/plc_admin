@@ -284,7 +284,7 @@ export default function DevicesPage() {
   }, [devices, searchTerm, statusFilter, groupFilter])
 
   return (
-    <div className="w-full max-w-none p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
+        <div className="w-full max-w-none space-y-6 lg:space-y-8">
           {/* 页面标题 - Novara风格 */}
           <div className="animate-[fadeInUp_0.6s_ease-out_0.5s_both]">
             <div className="flex items-center justify-between gap-4">
@@ -677,7 +677,7 @@ export default function DevicesPage() {
                     protocol: data.protocol || 'tcp',
                     ip_address: data.ip_address || '',
                     port: data.port || 502,
-                    addresses: JSON.stringify(data.addresses),
+                    addresses: data.addresses || [],
                     group_id: data.group_id || 1,
                     is_active: data.is_active ?? true,
                     description: data.description || '',
@@ -695,7 +695,7 @@ export default function DevicesPage() {
                     protocol: data.protocol || 'tcp',
                     ip_address: data.ip_address || '',
                     port: data.port || 502,
-                    addresses: JSON.stringify(data.addresses),
+                    addresses: data.addresses || [],
                     group_id: data.group_id || 1,
                     is_active: data.is_active ?? true,
                     description: data.description || '',
@@ -712,6 +712,6 @@ export default function DevicesPage() {
               loading={createDeviceMutation.isPending || updateDeviceMutation.isPending}
             />
           </Dialog>
-    </div>
+        </div>
   )
 }

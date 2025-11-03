@@ -86,15 +86,16 @@ apiClient.interceptors.response.use(
       
       switch (status) {
         case 401:
-          // Token过期或无效，清除认证状态
+          error.message = '登录已过期，请重新登录'
+          // 清除本地存储的token和用户信息
           if (typeof window !== 'undefined') {
             // 动态导入useAuthStore以避免循环依赖
             import('@/store/auth').then(({ useAuthStore }) => {
               useAuthStore.getState().logout()
             })
             
-            // 跳转到登录页
-            window.location.href = '/login'
+            // 触发自定义事件，让组件处理路由跳转
+            window.dispatchEvent(new CustomEvent('auth:logout'))
           }
           break
         case 403:
@@ -269,6 +270,9 @@ export interface DashboardStats {
   total_data_points: number
   recent_alerts: number
   user_group_name?: string
+  data_points_last_hour: number
+  anomalies_today: number
+  avg_response_time: number
 }
 
 // 登录请求类型
