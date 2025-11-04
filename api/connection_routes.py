@@ -11,7 +11,7 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api", tags=["connection"])
+router = APIRouter(tags=["connection"])
 
 class ConnectionTestRequest(BaseModel):
     host: str

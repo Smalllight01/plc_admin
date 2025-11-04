@@ -8,7 +8,7 @@ from typing import Dict, List, Optional
 from loguru import logger
 
 from .base_protocol import BaseProtocolHandler
-from models import Device
+from core.models import Device
 
 # 尝试导入HslCommunication相关类
 try:
@@ -28,7 +28,7 @@ except Exception as e:
     class DataFormat: pass
     class PipeTcpNet: pass
 
-from config import config
+from app.config import config
 
 
 class OmronProtocolHandler(BaseProtocolHandler):
@@ -150,7 +150,7 @@ class OmronProtocolHandler(BaseProtocolHandler):
             return None
 
     def _handle_read_error(self, read_result, addr: str, data_type: str):
-        """处理读取错误并记录到InfluxDB"""
+        """处理读取错误并记录到PostgreSQL"""
         error_msg = read_result.Message.lower() if read_result and read_result.Message else ""
         network_errors = [
             'timeout', 'connection', 'network', 'socket',
@@ -165,7 +165,7 @@ class OmronProtocolHandler(BaseProtocolHandler):
 
         if is_network_error:
             logger.error(f"欧姆龙PLC网络通信失败 {self.device.name} ({error_context}): {full_error_msg}")
-            # 存储网络错误到InfluxDB
+            # 存储网络错误到PostgreSQL
             try:
                 from database import db_manager
                 db_manager.write_communication_error(
@@ -177,11 +177,11 @@ class OmronProtocolHandler(BaseProtocolHandler):
                     address=addr
                 )
             except Exception as e:
-                logger.error(f"存储网络错误到InfluxDB失败 {self.device.name}: {e}")
+                logger.error(f"存储网络错误到PostgreSQL失败 {self.device.name}: {e}")
         else:
             # 非网络错误，可能是地址错误或权限问题
             logger.warning(f"欧姆龙PLC数据读取失败但PLC在线 {self.device.name} ({error_context}): {full_error_msg}")
-            # 存储读取错误到InfluxDB
+            # 存储读取错误到PostgreSQL
             try:
                 from database import db_manager
                 db_manager.write_communication_error(
@@ -193,7 +193,7 @@ class OmronProtocolHandler(BaseProtocolHandler):
                     address=addr
                 )
             except Exception as e:
-                logger.error(f"存储读取错误到InfluxDB失败 {self.device.name}: {e}")
+                logger.error(f"存储读取错误到PostgreSQL失败 {self.device.name}: {e}")
 
     def read_addresses(self, addresses: List[str], address_configs: Optional[List[dict]] = None) -> tuple[Dict[str, Optional[float]], bool]:
         """批量读取欧姆龙PLC地址数据"""

@@ -8,7 +8,7 @@ from typing import Dict, List, Optional
 from loguru import logger
 
 from .base_protocol import BaseProtocolHandler
-from models import Device
+from core.models import Device
 
 # 尝试导入HslCommunication相关类
 try:
@@ -210,7 +210,7 @@ class ModbusProtocolHandler(BaseProtocolHandler):
                 except (ValueError, TypeError):
                     error_msg = f"字符串值无法转换为数值: {read_result.Content}"
                     logger.warning(f"{self.device.name}: {addr} - {error_msg}")
-                    # 存储解析错误到InfluxDB
+                    # 存储解析错误到PostgreSQL
                     try:
                         from database import db_manager
                         db_manager.write_communication_error(
@@ -223,14 +223,14 @@ class ModbusProtocolHandler(BaseProtocolHandler):
                             station_id=getattr(self, 'station_id', 1)
                         )
                     except Exception as e:
-                        logger.error(f"存储解析错误到InfluxDB失败 {self.device.name}: {e}")
+                        logger.error(f"存储解析错误到PostgreSQL失败 {self.device.name}: {e}")
                     return None
             else:
                 return float(read_result.Content)
         except Exception as e:
             error_msg = f"解析读取结果异常: {str(e)}"
             logger.error(f"{self.device.name}: {addr} - {error_msg}")
-            # 存储解析错误到InfluxDB
+            # 存储解析错误到PostgreSQL
             try:
                 from database import db_manager
                 db_manager.write_communication_error(
@@ -243,11 +243,11 @@ class ModbusProtocolHandler(BaseProtocolHandler):
                     station_id=getattr(self, 'station_id', 1)
                 )
             except Exception as e:
-                logger.error(f"存储解析错误到InfluxDB失败 {self.device.name}: {e}")
+                logger.error(f"存储解析错误到PostgreSQL失败 {self.device.name}: {e}")
             return None
 
     def _handle_read_error(self, read_result, addr: str, data_type: str, station_id: int):
-        """处理读取错误并记录到InfluxDB"""
+        """处理读取错误并记录到PostgreSQL"""
         error_msg = read_result.Message.lower() if read_result and read_result.Message else ""
         network_errors = [
             'timeout', 'connection', 'network', 'socket',
@@ -262,7 +262,7 @@ class ModbusProtocolHandler(BaseProtocolHandler):
 
         if is_network_error:
             logger.error(f"Modbus网络通信失败 {self.device.name} ({error_context}): {full_error_msg}")
-            # 存储网络错误到InfluxDB
+            # 存储网络错误到PostgreSQL
             try:
                 from database import db_manager
                 db_manager.write_communication_error(
@@ -275,11 +275,11 @@ class ModbusProtocolHandler(BaseProtocolHandler):
                     station_id=station_id
                 )
             except Exception as e:
-                logger.error(f"存储网络错误到InfluxDB失败 {self.device.name}: {e}")
+                logger.error(f"存储网络错误到PostgreSQL失败 {self.device.name}: {e}")
         else:
             # 非网络错误，可能是地址错误或权限问题
             logger.warning(f"Modbus数据读取失败但PLC在线 {self.device.name} ({error_context}): {full_error_msg}")
-            # 存储读取错误到InfluxDB
+            # 存储读取错误到PostgreSQL
             try:
                 from database import db_manager
                 db_manager.write_communication_error(
@@ -292,7 +292,7 @@ class ModbusProtocolHandler(BaseProtocolHandler):
                     station_id=station_id
                 )
             except Exception as e:
-                logger.error(f"存储读取错误到InfluxDB失败 {self.device.name}: {e}")
+                logger.error(f"存储读取错误到PostgreSQL失败 {self.device.name}: {e}")
 
     
     def read_addresses(self, addresses: List[str], address_configs: Optional[List[dict]] = None) -> tuple[Dict[str, Optional[float]], bool]:

@@ -10,9 +10,9 @@ from typing import Optional, List
 from loguru import logger
 from sqlalchemy.exc import IntegrityError
 
-from auth import get_current_user, get_admin_user, get_super_admin_user, check_admin_permission, check_group_permission
-from database_unified import db_manager
-from models import User, Group
+from core.auth import get_current_user, get_admin_user, get_super_admin_user, check_admin_permission, check_group_permission
+from core.database import db_manager
+from core.models import User, Group
 
 # Pydantic 模型定义
 class UserCreateRequest(BaseModel):
@@ -41,7 +41,7 @@ class ApiResponse(BaseModel):
     data: dict = None
 
 # 创建路由器
-router = APIRouter(prefix="/api", tags=["users"])
+router = APIRouter(tags=["users"])
 
 @router.get("/users", response_model=ApiResponse)
 async def get_users(

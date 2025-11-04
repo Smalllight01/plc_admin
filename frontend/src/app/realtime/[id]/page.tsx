@@ -460,11 +460,11 @@ export default function DeviceDetailPage() {
                 <Button
                   variant="outline"
                   size="lg"
-                  onClick={() => refetch()}
-                  disabled={isLoading}
+                  onClick={() => refetchData()}
+                  disabled={dataLoading}
                   className="bg-white/10 backdrop-blur border border-white/20 text-white hover:bg-white/20 hover:border-white/30 transition-all duration-200"
                 >
-                  <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`h-4 w-4 mr-2 ${dataLoading ? 'animate-spin' : ''}`} />
                   <span className="hidden sm:inline">刷新数据</span>
                   <span className="sm:hidden">刷新</span>
                 </Button>

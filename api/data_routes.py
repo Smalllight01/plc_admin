@@ -12,10 +12,10 @@ from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
-from auth import get_current_user, get_super_admin_user
-from database_unified import db_manager
-from models import Device, User
-from report_generator import report_generator
+from core.auth import get_current_user, get_super_admin_user
+from core.database import db_manager
+from core.models import Device, User
+from services.report_service import ReportGenerator
 
 # 创建路由器
 router = APIRouter(prefix="/api/data", tags=["data"])
@@ -82,7 +82,7 @@ def get_realtime_data(
                     continue
                 
                 try:
-                    # 从InfluxDB获取最新数据（基于设备配置）
+                    # 从PostgreSQL获取最新数据（基于设备配置）
                     latest_data = db_manager.query_latest_data_by_device_config(
                         device_id=device.id,
                         limit=100
@@ -220,7 +220,7 @@ def get_history_data(
                     # 如果同时提供了地址和站号，构建组合查询以兼容现有的query_history_data方法
                     query_address = f"{address}_s{station_id}"
 
-                # 从InfluxDB查询历史数据（基于设备配置）
+                # 从PostgreSQL查询历史数据（基于设备配置）
                 history_data = db_manager.query_history_data_by_device_config(
                     device_id=device_id,
                     start_time=start_time_dt,
@@ -335,7 +335,7 @@ def get_data_statistics(
                     continue
                 
                 try:
-                    # 从InfluxDB获取统计数据
+                    # 从PostgreSQL获取统计数据
                     device_stats = db_manager.query_statistics(
                         device_id=device.id,
                         start_time=start_time,
@@ -886,6 +886,9 @@ def export_analysis_report(
         if current_user.role != 'super_admin':
             group_id = current_user.group_id
 
+        # 创建报告生成器实例
+        report_generator = ReportGenerator()
+        
         # 使用报告生成器生成报告
         if report_type == 'comprehensive':
             report_data = report_generator.generate_comprehensive_report(
@@ -946,6 +949,60 @@ def export_analysis_report(
                 'message': str(e)
             }
         )
+
+@router.get("/latest")
+def get_latest_data(
+    device_id: int = Query(..., description="设备ID"),
+    limit: int = Query(10, description="返回数据条数"),
+    current_user: User = Depends(get_current_user)
+):
+    """获取设备最新数据"""
+    try:
+        # 验证设备存在
+        device = db_manager.get_device_by_id(device_id)
+        if not device:
+            return {
+                "error": "DEVICE_NOT_FOUND",
+                "message": f"设备ID {device_id} 不存在"
+            }
+        
+        # 查询最新数据
+        latest_data = db_manager.query_latest_data(device_id, limit)
+        
+        if not latest_data:
+            return {
+                "data": [],
+                "total": 0,
+                "device_id": device_id,
+                "device_name": device.get("name", f"设备{device_id}")
+            }
+        
+        # 格式化数据
+        formatted_data = []
+        for row in latest_data:
+            formatted_data.append({
+                "timestamp": row.get("time", "").isoformat() if row.get("time") else "",
+                "address": row.get("address", ""),
+                "value": row.get("value", 0),
+                "quality": 1,  # 默认质量为好
+                "station_id": row.get("station_id", 1),
+                "device_name": row.get("device_name", device.get("name", f"设备{device_id}")),
+                "device_id": row.get("device_id", device_id)
+            })
+        
+        return {
+            "data": formatted_data,
+            "total": len(formatted_data),
+            "device_id": device_id,
+            "device_name": device.get("name", f"设备{device_id}")
+        }
+        
+    except Exception as e:
+        logger.error(f"获取最新数据失败: {e}")
+        return {
+            "error": "QUERY_FAILED",
+            "message": f"查询失败: {str(e)}"
+        }
 
 # 导出路由器
 __all__ = ['router']

@@ -8,9 +8,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from loguru import logger
 
-from auth import auth_manager, get_current_user
-from database_unified import db_manager
-from models import User
+from core.auth import auth_manager, get_current_user
+from core.database import db_manager
+from core.models import User
 
 # Pydantic 模型定义
 class LoginRequest(BaseModel):

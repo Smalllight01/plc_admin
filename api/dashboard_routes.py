@@ -10,12 +10,12 @@ from pydantic import BaseModel
 from loguru import logger
 from datetime import datetime, timedelta
 
-from auth import get_current_user
-from database_unified import db_manager
-from models import User, Device, Group, CollectLog
+from core.auth import get_current_user
+from core.database import db_manager
+from core.models import User, Device, Group, CollectLog
 
 # 创建路由器
-router = APIRouter(prefix="/api", tags=["dashboard"])
+router = APIRouter(tags=["dashboard"])
 
 class DashboardStats(BaseModel):
     """仪表板统计数据模型（PostgreSQL优化版）"""

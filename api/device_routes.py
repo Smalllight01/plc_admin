@@ -12,11 +12,11 @@ from pydantic import BaseModel
 from loguru import logger
 from sqlalchemy.exc import IntegrityError
 
-from auth import get_current_user, get_admin_user, get_super_admin_user, check_group_permission, check_admin_permission
-from database_unified import db_manager
-from models import Device, Group, CollectLog
+from core.auth import get_current_user, get_admin_user, get_super_admin_user, check_group_permission, check_admin_permission
+from core.database import db_manager
+from core.models import Device, Group, CollectLog
 try:
-    from plc_collector import PLCCollector
+    from core.collector import PLCCollector
     PLC_COLLECTOR_AVAILABLE = True
 except ImportError:
     PLC_COLLECTOR_AVAILABLE = False
@@ -28,7 +28,7 @@ except ImportError:
     SIMPLE_COLLECTOR_AVAILABLE = False
 
 # 创建路由器
-router = APIRouter(prefix="/api", tags=["devices"])
+router = APIRouter(tags=["devices"])
 
 # Pydantic 模型
 class DeviceCreateRequest(BaseModel):
@@ -63,12 +63,12 @@ class ApiResponse(BaseModel):
     code: str = "SUCCESS"
 
 # 全局PLC采集器实例（在main.py中会被设置）
-plc_collector_instance = None
+collector_instance = None
 
-def set_plc_collector(collector: PLCCollector):
+def set_collector(collector: PLCCollector):
     """设置PLC采集器实例"""
-    global plc_collector_instance
-    plc_collector_instance = collector
+    global collector_instance
+    collector_instance = collector
 
 @router.get("/devices")
 async def get_devices(
@@ -215,8 +215,8 @@ async def create_device(
             # 如果采集器存在，重新加载设备配置
             if SIMPLE_COLLECTOR_AVAILABLE:
                 simple_collector.reload_devices()
-            elif PLC_COLLECTOR_AVAILABLE and plc_collector_instance:
-                plc_collector_instance.reload_devices()
+            elif PLC_COLLECTOR_AVAILABLE and collector_instance:
+                collector_instance.reload_devices()
             
             return {
                 'success': True,
@@ -283,8 +283,8 @@ async def update_device(
             # 如果采集器存在，重新加载设备配置
             if SIMPLE_COLLECTOR_AVAILABLE:
                 simple_collector.reload_devices()
-            elif PLC_COLLECTOR_AVAILABLE and plc_collector_instance:
-                plc_collector_instance.reload_devices()
+            elif PLC_COLLECTOR_AVAILABLE and collector_instance:
+                collector_instance.reload_devices()
             
             return {
                 'message': '设备更新成功',
@@ -334,8 +334,8 @@ async def delete_device(
             # 如果采集器存在，重新加载设备配置
             if SIMPLE_COLLECTOR_AVAILABLE:
                 simple_collector.reload_devices()
-            elif PLC_COLLECTOR_AVAILABLE and plc_collector_instance:
-                plc_collector_instance.reload_devices()
+            elif PLC_COLLECTOR_AVAILABLE and collector_instance:
+                collector_instance.reload_devices()
             
             return {'message': '设备删除成功'}
             
@@ -389,8 +389,8 @@ async def get_device_status(
             if SIMPLE_COLLECTOR_AVAILABLE:
                 connection_status = simple_collector.get_device_status(device_id)
                 status_info.update(connection_status)
-            elif PLC_COLLECTOR_AVAILABLE and plc_collector_instance:
-                connection_status = plc_collector_instance.get_device_status(device_id)
+            elif PLC_COLLECTOR_AVAILABLE and collector_instance:
+                connection_status = collector_instance.get_device_status(device_id)
                 status_info['connection_status'] = connection_status
             
             return status_info
@@ -417,8 +417,8 @@ async def get_protocol_info(
     try:
         if SIMPLE_COLLECTOR_AVAILABLE:
             protocol_info = simple_collector.get_protocol_info()
-        elif PLC_COLLECTOR_AVAILABLE and plc_collector_instance:
-            protocol_info = plc_collector_instance.get_protocol_info()
+        elif PLC_COLLECTOR_AVAILABLE and collector_instance:
+            protocol_info = collector_instance.get_protocol_info()
         else:
             protocol_info = {
                 'modbus_available': False,
