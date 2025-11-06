@@ -39,6 +39,19 @@ class ApiResponse(BaseModel):
     message: str
     code: str = "SUCCESS"
 
+class TimeseriesItem(BaseModel):
+    """仪表板时序数据项模型"""
+    timestamp: str
+    data_points: int
+    avg_response_time: float
+
+class TimeseriesResponse(BaseModel):
+    """仪表板时序响应模型"""
+    success: bool
+    data: Optional[dict] = None
+    message: str
+    code: str = "SUCCESS"
+
 @router.get("/dashboard/stats")
 async def get_dashboard_stats(
     current_user: User = Depends(get_current_user)
@@ -87,4 +100,31 @@ async def get_dashboard_stats(
             data=empty_stats,
             message=f"获取统计数据失败: {str(e)}",
             code="STATS_ERROR"
+        )
+
+@router.get("/dashboard/timeseries")
+async def get_dashboard_timeseries(
+    time_range: str = '24h',
+    current_user: User = Depends(get_current_user)
+) -> TimeseriesResponse:
+    """获取仪表板时序统计数据
+
+    支持时间范围：'10m', '30m', '1h', '24h', '7d', '30d'。
+    返回字段包含 series 列表与分桶类型 bucket。
+    """
+    try:
+        ts_data = db_manager.get_dashboard_timeseries(time_range=time_range)
+        # 直接返回组合结果，series为TimeseriesItem列表结构
+        return TimeseriesResponse(
+            success=True,
+            data=ts_data,
+            message="获取仪表板时序数据成功"
+        )
+    except Exception as e:
+        logger.error(f"获取仪表板时序数据异常: {e}")
+        return TimeseriesResponse(
+            success=False,
+            data={"time_range": time_range, "series": [], "bucket": "hour"},
+            message=f"获取时序数据失败: {str(e)}",
+            code="TS_ERROR"
         )

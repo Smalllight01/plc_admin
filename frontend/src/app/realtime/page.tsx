@@ -5,6 +5,10 @@ import { useQuery } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Switch } from '@/components/ui/switch'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import {
   Select,
   SelectContent,
@@ -49,39 +53,39 @@ import {
 } from 'lucide-react'
 
 /**
- * 设备状态徽章组件 - 优化版本
+ * 设备状态徽章组件（shadcn Badge 版本）
  */
 function DeviceStatusBadge({ status, isConnected }: { status: string; isConnected: boolean }) {
   if (!isConnected) {
     return (
-      <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full glass-btn border-red-500/30 bg-red-500/10 text-red-400 text-xs font-medium animate-pulse">
+      <Badge variant="destructive" className="flex items-center gap-1">
         <WifiOff className="h-3 w-3" />
         离线
-      </div>
+      </Badge>
     )
   }
 
   switch (status) {
     case 'online':
       return (
-        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full glass-btn border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs font-medium">
+        <Badge variant="default" className="flex items-center gap-1">
           <Signal className="h-3 w-3" />
           在线
-        </div>
+        </Badge>
       )
     case 'error':
       return (
-        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full glass-btn border-red-500/30 bg-red-500/10 text-red-400 text-xs font-medium animate-pulse">
+        <Badge variant="destructive" className="flex items-center gap-1">
           <AlertTriangle className="h-3 w-3" />
           错误
-        </div>
+        </Badge>
       )
     default:
       return (
-        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full glass-btn border-white/20 bg-white/10 text-white/60 text-xs font-medium">
+        <Badge variant="secondary" className="flex items-center gap-1">
           <Clock className="h-3 w-3" />
           未知
-        </div>
+        </Badge>
       )
   }
 }
@@ -347,9 +351,9 @@ function DeviceCard({ device, onClick }: { device: Device; onClick: () => void }
         {/* 操作按钮 */}
         <div className="flex gap-2 pt-2">
           <Button
-            variant="outline"
+            variant="glass"
             size="sm"
-            className="flex-1 glass-btn border-white/10 hover:bg-white/10 text-white hover:text-white"
+            className="flex-1 border-white/10 hover:bg-white/10 text-white hover:text-white"
             onClick={(e) => {
               e.stopPropagation()
               onClick()
@@ -474,10 +478,13 @@ export default function RealtimePage() {
                   实时监控 {filteredAndSortedDevices.length} 台设备的运行状态
                 </p>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <Switch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
+                  <span className="text-sm text-white/80">{autoRefresh ? '自动刷新' : '手动模式'}</span>
+                </div>
                 <Button
                   variant="outline"
-                  //size="lg"
                   onClick={handleRefresh}
                   disabled={devicesLoading}
                   className="glass-btn border-white/10 hover:bg-white/10 text-white hover:text-white"
@@ -485,16 +492,6 @@ export default function RealtimePage() {
                   <RefreshCw className={`h-4 w-4 lg:h-5 lg:w-5 mr-2 ${devicesLoading ? 'animate-spin' : ''}`} />
                   <span className="hidden sm:inline">刷新数据</span>
                   <span className="sm:hidden">刷新</span>
-                </Button>
-                <Button
-                  variant={autoRefresh ? 'default' : 'outline'}
-                  //size="lg"
-                  onClick={() => setAutoRefresh(!autoRefresh)}
-                  className={autoRefresh ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'glass-btn border-white/10 hover:bg-white/10 text-white hover:text-white'}
-                >
-                  <Zap className="h-4 w-4 lg:h-5 lg:w-5 mr-2" />
-                  <span className="hidden sm:inline">{autoRefresh ? '自动刷新中' : '手动模式'}</span>
-                  <span className="sm:hidden">{autoRefresh ? '自动' : '手动'}</span>
                 </Button>
               </div>
             </div>
@@ -549,41 +546,31 @@ export default function RealtimePage() {
                   </Select>
 
                   <Button
-                    variant="outline"
+                    variant="glass"
                     size="sm"
                     onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                    className="h-11 px-3 glass-btn border-white/10 hover:bg-white/10 text-white hover:text-white"
+                    className="h-11 px-3 border-white/10 hover:bg-white/10 text-white hover:text-white"
                   >
                     {sortOrder === 'asc' ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />}
                   </Button>
                 </div>
 
-                <div className="flex items-center bg-white/10 backdrop-blur rounded-lg p-1.5 gap-1">
-                   <Button
-                     variant="ghost"
-                     size="sm"
-                     onClick={() => setViewMode('card')}
-                     className={`h-9 px-4 rounded-md transition-all ${viewMode === 'card' ? 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700' : 'text-white/60 hover:bg-white/10 hover:text-white'}`}
-                   >
-                     <LayoutGrid className="h-4 w-4" />
-                   </Button>
-                   <Button
-                     variant="ghost"
-                     size="sm"
-                     onClick={() => setViewMode('compact')}
-                     className={`h-9 px-4 rounded-md transition-all ${viewMode === 'compact' ? 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700' : 'text-white/60 hover:bg-white/10 hover:text-white'}`}
-                   >
-                     <Grid3X3 className="h-4 w-4" />
-                   </Button>
-                   <Button
-                     variant="ghost"
-                     size="sm"
-                     onClick={() => setViewMode('list')}
-                     className={`h-9 px-4 rounded-md transition-all ${viewMode === 'list' ? 'bg-emerald-600 text-white shadow-sm hover:bg-emerald-700' : 'text-white/60 hover:bg-white/10 hover:text-white'}`}
-                   >
-                     <List className="h-4 w-4" />
-                   </Button>
-                 </div>
+                <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as 'card' | 'compact' | 'list')}>
+                  <TabsList>
+                    <TabsTrigger value="card" className="gap-2">
+                      <LayoutGrid className="h-4 w-4" />
+                      卡片
+                    </TabsTrigger>
+                    <TabsTrigger value="compact" className="gap-2">
+                      <Grid3X3 className="h-4 w-4" />
+                      紧凑
+                    </TabsTrigger>
+                    <TabsTrigger value="list" className="gap-2">
+                      <List className="h-4 w-4" />
+                      列表
+                    </TabsTrigger>
+                  </TabsList>
+                </Tabs>
               </div>
             </div>
           </div>
@@ -654,27 +641,35 @@ export default function RealtimePage() {
 
           {/* 设备显示区域 */}
           {devicesLoading ? (
-            <div className="glass-card rounded-3xl p-12 text-center animate-[fadeIn_0.6s_ease-out_0.5s_both]">
-              <RefreshCw className="h-12 w-12 animate-spin mx-auto mb-4 text-emerald-400" />
-              <p className="text-white/70 text-lg">加载设备数据中...</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Card key={i} className="border-0">
+                  <CardHeader>
+                    <Skeleton className="h-6 w-1/3" />
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <Skeleton className="h-4 w-2/3" />
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-24 w-full" />
+                  </CardContent>
+                </Card>
+              ))}
             </div>
           ) : devicesError ? (
-            <div className="glass-card rounded-3xl p-12 text-center animate-[fadeIn_0.6s_ease-out_0.5s_both]">
-              <AlertTriangle className="h-12 w-12 mx-auto mb-4 text-red-400" />
-              <p className="text-red-400 text-lg mb-4">加载设备数据失败</p>
-              <Button
-                variant="outline"
-                onClick={handleRefresh}
-                className="glass-btn border-white/10 hover:bg-white/10 text-white hover:text-white"
-              >
-                重试
-              </Button>
-            </div>
+            <Alert className="border-red-200/30">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>加载设备数据失败</AlertTitle>
+              <AlertDescription>
+                请检查网络或服务状态。
+                <Button variant="outline" size="sm" className="ml-3" onClick={handleRefresh}>重试</Button>
+              </AlertDescription>
+            </Alert>
           ) : paginatedDevices.length === 0 ? (
-            <div className="glass-card rounded-3xl p-12 text-center animate-[fadeIn_0.6s_ease-out_0.5s_both]">
-              <Eye className="h-12 w-12 mx-auto mb-4 text-blue-400" />
-              <p className="text-white/70 text-lg">没有找到匹配的设备</p>
-            </div>
+            <Alert>
+              <Eye className="h-4 w-4" />
+              <AlertTitle>没有找到匹配的设备</AlertTitle>
+              <AlertDescription>调整筛选条件或检查设备配置。</AlertDescription>
+            </Alert>
           ) : (
             <>
               {/* 列表视图 */}
@@ -752,11 +747,11 @@ export default function RealtimePage() {
 
                     <div className="flex items-center gap-2">
                       <Button
-                        variant="outline"
+                        variant="glass"
                         size="sm"
                         onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                         disabled={currentPage === 1}
-                        className="glass-btn border-white/10 hover:bg-white/10 text-white hover:text-white"
+                        className="border-white/10 hover:bg-white/10 text-white hover:text-white"
                       >
                         <ChevronLeft className="h-4 w-4" />
                         上一页
@@ -778,10 +773,10 @@ export default function RealtimePage() {
                           return (
                             <Button
                               key={pageNum}
-                              variant={currentPage === pageNum ? 'default' : 'outline'}
+                              variant={currentPage === pageNum ? 'default' : 'glass'}
                               size="sm"
                               onClick={() => setCurrentPage(pageNum)}
-                              className={`w-8 h-8 p-0 ${currentPage === pageNum ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'glass-btn border-white/10 hover:bg-white/10 text-white hover:text-white'}`}
+                              className={`w-8 h-8 p-0 ${currentPage === pageNum ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'border-white/10 hover:bg-white/10 text-white hover:text-white'}`}
                             >
                               {pageNum}
                             </Button>
@@ -790,11 +785,11 @@ export default function RealtimePage() {
                       </div>
 
                       <Button
-                        variant="outline"
+                        variant="glass"
                         size="sm"
                         onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                         disabled={currentPage === totalPages}
-                        className="glass-btn border-white/10 hover:bg-white/10 text-white hover:text-white"
+                        className="border-white/10 hover:bg-white/10 text-white hover:text-white"
                       >
                         下一页
                         <ChevronRight className="h-4 w-4" />

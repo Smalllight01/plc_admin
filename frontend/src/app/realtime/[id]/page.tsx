@@ -11,6 +11,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Switch } from '@/components/ui/switch'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import {
   Table,
   TableBody,
@@ -418,15 +422,14 @@ export default function DeviceDetailPage() {
   if (deviceError || !device) {
     return (
       <div className="container mx-auto p-6">
-        <Card>
-          <CardContent className="pt-6 text-center">
-            <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-            <p className="text-red-600 mb-4">设备不存在或加载失败</p>
-            <Button variant="outline" onClick={handleBack}>
-              返回
-            </Button>
-          </CardContent>
-        </Card>
+        <Alert className="max-w-xl mx-auto">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>设备不存在或加载失败</AlertTitle>
+          <AlertDescription>
+            请检查设备 ID 或稍后重试。
+            <Button variant="outline" size="sm" className="ml-3" onClick={handleBack}>返回</Button>
+          </AlertDescription>
+        </Alert>
       </div>
     )
   }
@@ -456,7 +459,11 @@ export default function DeviceDetailPage() {
                   <p className="text-sm md:text-base text-white/70 font-medium mt-1">实时监控设备运行状态和数据变化</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <Switch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
+                  <span className="text-sm text-white/80">{autoRefresh ? '自动刷新' : '手动模式'}</span>
+                </div>
                 <Button
                   variant="outline"
                   size="lg"
@@ -584,16 +591,13 @@ export default function DeviceDetailPage() {
                     {showChart ? <EyeOff className="h-5 w-5 mr-2" /> : <Eye className="h-5 w-5 mr-2" />}
                     {showChart ? '隐藏图表' : '显示图表'}
                   </Button>
-                  <Select value={viewMode} onValueChange={(value: any) => setViewMode(value)}>
-                    <SelectTrigger className="w-full sm:w-36 h-12 bg-gradient-to-br from-muted/50 to-muted/30 backdrop-blur-sm border-0 shadow-neumorphic-sm hover:shadow-neumorphic focus:shadow-neumorphic-lg transition-all duration-300">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-card/95 backdrop-blur-sm border-0 shadow-neumorphic-lg">
-                      <SelectItem value="table">表格视图</SelectItem>
-                      <SelectItem value="grid">网格视图</SelectItem>
-                      <SelectItem value="compact">紧凑视图</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as 'table' | 'grid' | 'compact')}>
+                    <TabsList>
+                      <TabsTrigger value="table" className="gap-2">表格视图</TabsTrigger>
+                      <TabsTrigger value="grid" className="gap-2">网格视图</TabsTrigger>
+                      <TabsTrigger value="compact" className="gap-2">紧凑视图</TabsTrigger>
+                    </TabsList>
+                  </Tabs>
                 </div>
               </div>
             </CardHeader>
@@ -700,94 +704,96 @@ export default function DeviceDetailPage() {
 
           {/* 数据显示区域 */}
           {dataError ? (
-            <Card className="border-0 shadow-neumorphic hover:shadow-neumorphic-lg transition-all duration-300">
-              <CardContent className="pt-6">
-                <div className="text-center py-16">
-                  <div className="p-6 rounded-2xl bg-gradient-to-br from-red-50 to-orange-50 shadow-neumorphic-sm inline-block mb-6">
-                    <AlertTriangle className="h-16 w-16 text-red-600" />
-                  </div>
-                  <h3 className="text-h3 text-foreground mb-3">获取实时数据失败</h3>
-                  <p className="text-body text-muted-foreground mb-6">
-                    无法连接到设备或获取数据，请检查设备状态和网络连接
-                  </p>
-                  <Button variant="default" size="lg" onClick={handleRefresh} className="shadow-neumorphic hover:shadow-neumorphic-lg">
-                    <RefreshCw className="h-5 w-5 mr-2" />
-                    重试
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            <Alert className="border-red-200/30">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>获取实时数据失败</AlertTitle>
+              <AlertDescription>
+                无法连接到设备或获取数据，请检查设备状态与网络。
+                <Button variant="outline" size="sm" className="ml-3" onClick={handleRefresh}>重试</Button>
+              </AlertDescription>
+            </Alert>
           ) : filteredAndSortedAddresses.length === 0 ? (
-            <Card className="border-0 shadow-neumorphic hover:shadow-neumorphic-lg transition-all duration-300">
-              <CardContent className="pt-6">
-                <div className="text-center py-16">
-                  <div className="p-6 rounded-2xl bg-gradient-to-br from-muted/50 to-muted/30 shadow-neumorphic-sm inline-block mb-6">
-                    <Database className="h-16 w-16 text-muted-foreground" />
-                  </div>
-                  <h3 className="text-h3 text-foreground mb-3">
-                    {processedAddresses.length === 0 ? '该设备没有配置采集地址' : '没有找到匹配的地址'}
-                  </h3>
-                  <p className="text-body text-muted-foreground">
-                    {processedAddresses.length === 0
-                      ? '请在设备配置中添加采集地址以开始监控数据'
-                      : '请尝试调整搜索条件或筛选器以显示更多结果'
-                    }
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+            <Alert>
+              <Database className="h-4 w-4" />
+              <AlertTitle>
+                {processedAddresses.length === 0 ? '该设备没有配置采集地址' : '没有找到匹配的地址'}
+              </AlertTitle>
+              <AlertDescription>
+                {processedAddresses.length === 0
+                  ? '请在设备配置中添加采集地址以开始监控数据'
+                  : '请调整搜索条件或筛选器以显示更多结果'}
+              </AlertDescription>
+            </Alert>
           ) : (
             <>
+              {dataLoading && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <Card key={i} className="border-0">
+                      <CardContent className="space-y-4 pt-6">
+                        <Skeleton className="h-4 w-1/3" />
+                        <Skeleton className="h-4 w-2/3" />
+                        <Skeleton className="h-24 w-full" />
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
               {/* 数据表格/网格 - 扁平拟物风格 */}
               <Card className="border-0 shadow-neumorphic hover:shadow-neumorphic-lg transition-all duration-300">
                 <CardContent className="p-0">
                   {viewMode === 'table' ? (
                     <>
-                      {/* 桌面端表格视图 */}
-                      <div className="hidden lg:block rounded-2xl overflow-hidden">
+                      {/* 桌面端表格视图（移除外层圆角与裁剪，保持表格自身阴影与圆角） */}
+                      <div className="hidden lg:block">
                         <Table>
                           <TableHeader>
-                            <TableRow>
-                              <TableHead className="w-14 text-h4 font-semibold">选择</TableHead>
-                              <TableHead className="text-h4 font-semibold">地址</TableHead>
-                              {device?.plc_type && device.plc_type.toLowerCase().includes('rtu') && device.plc_type.toLowerCase().includes('tcp') && <TableHead className="text-h4 font-semibold">站号</TableHead>}
-                              <TableHead className="text-h4 font-semibold">名称</TableHead>
-                              <TableHead className="text-h4 font-semibold">当前值</TableHead>
-                              <TableHead className="text-h4 font-semibold">类型</TableHead>
-                              <TableHead className="text-h4 font-semibold">单位</TableHead>
-                              <TableHead className="text-h4 font-semibold">趋势</TableHead>
-                              <TableHead className="text-h4 font-semibold">状态</TableHead>
+                            <TableRow className="border-b border-white/10">
+                              <TableHead className="w-24 text-left px-6 py-4 text-sm font-semibold text-white/90">选择</TableHead>
+                              <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">地址</TableHead>
+                              {device?.plc_type && device.plc_type.toLowerCase().includes('rtu') && device.plc_type.toLowerCase().includes('tcp') && (
+                                <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">站号</TableHead>
+                              )}
+                              <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">名称</TableHead>
+                              <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">当前值</TableHead>
+                              <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">类型</TableHead>
+                              <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">单位</TableHead>
+                              <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">趋势</TableHead>
+                              <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">状态</TableHead>
                             </TableRow>
                           </TableHeader>
-                          <TableBody>
+                          <TableBody className="divide-y divide-white/5">
                             {paginatedAddresses.map((addr: any) => (
-                              <TableRow key={addr.address} className="group hover:bg-muted/30 transition-all duration-300">
-                                <TableCell>
+                              <TableRow
+                                key={addr.address}
+                                className={`group transition-all duration-300 ${selectedAddresses.has(addr.address) ? 'bg-muted ring-1 ring-primary/20' : 'hover:bg-muted/30'}`}
+                              >
+                                <TableCell className="px-6 py-4 w-24">
                                   <Checkbox
                                     checked={selectedAddresses.has(addr.address)}
                                     onCheckedChange={(checked) => handleAddressSelection(addr.address, checked as boolean)}
                                   />
                                 </TableCell>
-                                <TableCell className="font-mono text-body">{addr.originalAddress || addr.address}</TableCell>
+                                <TableCell className="px-6 py-4 font-mono text-body">{addr.originalAddress || addr.address}</TableCell>
                                 {device?.plc_type && device.plc_type.toLowerCase().includes('rtu') && device.plc_type.toLowerCase().includes('tcp') && (
-                                  <TableCell className="text-body">{addr.stationId || 1}</TableCell>
+                                  <TableCell className="px-6 py-4 text-body">{addr.stationId || 1}</TableCell>
                                 )}
-                                <TableCell className="font-semibold text-body">{addr.name || '-'}</TableCell>
-                                <TableCell>
+                                <TableCell className="px-6 py-4 font-semibold text-body">{addr.name || '-'}</TableCell>
+                                <TableCell className="px-6 py-4">
                                   <DataValueDisplay value={addr.currentValue} type={addr.type} />
                                 </TableCell>
-                                <TableCell>
+                                <TableCell className="px-6 py-4">
                                   <Badge variant="outline" className="text-body-sm shadow-neumorphic-sm">
                                     {addr.type || 'unknown'}
                                   </Badge>
                                 </TableCell>
-                                <TableCell className="text-body text-muted-foreground">
+                                <TableCell className="px-6 py-4 text-body text-muted-foreground">
                                   {addr.unit || '-'}
                                 </TableCell>
-                                <TableCell>
+                                <TableCell className="px-6 py-4">
                                   <DataTrendIcon current={addr.currentValue} previous={addr.previousValue} />
                                 </TableCell>
-                                <TableCell>
+                                <TableCell className="px-6 py-4">
                                   <Badge variant={addr.hasData ? 'default' : 'secondary'} className="text-body-sm shadow-neumorphic-sm">
                                     {addr.hasData ? '有数据' : '无数据'}
                                   </Badge>

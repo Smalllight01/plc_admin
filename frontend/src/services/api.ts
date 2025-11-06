@@ -273,6 +273,7 @@ export const deviceService = {
    * @returns 创建的设备
    */
   async createDevice(data: CreateDeviceRequest): Promise<Device> {
+    // 函数说明：创建设备时整合多站点字段并规范 addresses 格式
     console.log('deviceService.createDevice 被调用，原始数据:', data)
     // 转换前端字段名到后端期望的字段名
     const backendData = {
@@ -284,7 +285,11 @@ export const deviceService = {
       addresses: typeof data.addresses === 'string' ? JSON.parse(data.addresses) : data.addresses, // 确保发送数组而不是JSON字符串
       group_id: data.group_id || 1, // 如果没有选择分组，默认使用分组1
       description: data.description || '',
-      is_active: data.is_active !== undefined ? data.is_active : true
+      is_active: data.is_active !== undefined ? data.is_active : true,
+      byte_order: data.byte_order || 'CDAB',
+      // 多站点字段：按需传递（后端有默认值，前端显式传更清晰）
+      is_multi_station: data.is_multi_station ?? false,
+      default_station_id: data.default_station_id ?? 1
     }
     console.log('发送到后端的数据:', backendData)
     const response = await apiClient.post<ApiResponse<Device>>('/api/devices', backendData)
@@ -299,6 +304,7 @@ export const deviceService = {
    * @returns 更新后的设备
    */
   async updateDevice(id: number, data: UpdateDeviceRequest): Promise<Device> {
+    // 函数说明：更新设备时确保 addresses 为数组并透传多站点字段
     // 处理addresses字段，确保发送数组格式
     const backendData = {
       ...data,
@@ -587,6 +593,18 @@ export const dashboardService = {
    */
   async getDashboardStats(): Promise<DashboardStats> {
     const response = await apiClient.get<ApiResponse<DashboardStats>>('/api/dashboard/stats')
+    return response.data.data!
+  },
+
+  /**
+   * 获取仪表板时序数据
+   * @param time_range 时间范围：'10m' | '30m' | '1h' | '24h' | '7d' | '30d'
+   * @returns 包含series与bucket的时序响应数据
+   */
+  async getDashboardTimeseries(time_range: string = '24h'): Promise<{ time_range: string; bucket: string; series: { timestamp: string; data_points: number; avg_response_time: number; }[] }>{
+    const response = await apiClient.get<ApiResponse<any>>('/api/dashboard/timeseries', {
+      params: { time_range }
+    })
     return response.data.data!
   },
 

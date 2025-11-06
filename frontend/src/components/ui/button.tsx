@@ -5,31 +5,31 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-2xl text-sm font-medium transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 relative overflow-hidden isolate",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "text-primary-foreground bg-gradient-to-br from-primary to-primary-dark hover:from-primary-light hover:to-primary shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:shadow-md active:translate-y-0",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
         destructive:
-          "text-destructive-foreground bg-gradient-to-br from-destructive to-red-600 hover:from-red-500 hover:to-red-600 shadow-lg hover:shadow-xl hover:-translate-y-0.5",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
-          "border-2 border-white/20 glass-surface-light hover:bg-white/10 hover:text-white hover:border-white/30 shadow-lg hover:shadow-xl hover:-translate-y-0.5",
+          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
         secondary:
-          "text-secondary-foreground bg-gradient-to-br from-secondary to-muted hover:from-muted hover:to-secondary shadow-lg hover:shadow-xl hover:-translate-y-0.5",
-        ghost: "hover:bg-white/10 hover:text-white shadow-transparent hover:shadow-lg hover:-translate-y-0.5",
-        link: "text-primary underline-offset-4 hover:underline hover:text-primary-light shadow-transparent",
-        neumorphic: "text-foreground bg-gradient-to-br from-white to-secondary dark:from-card dark:to-secondary hover:from-white hover:to-muted dark:hover:from-card dark:hover:to-muted border border-border/50 backdrop-blur-sm shadow-lg hover:shadow-xl hover:-translate-y-0.5",
-        accent: "text-accent-foreground bg-gradient-to-br from-accent to-cyan-600 hover:from-accent-light hover:to-cyan-600 shadow-lg hover:shadow-xl hover:-translate-y-0.5",
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        ghost: "hover:bg-accent hover:text-accent-foreground",
+        link: "text-primary underline-offset-4 hover:underline",
         // Novara风格的玻璃拟态变体
-        glass: "text-white glass-btn hover:bg-white/20 hover:shadow-xl hover:-translate-y-0.5",
-        "glass-primary": "text-accent-foreground glass-btn-primary hover:shadow-xl hover:-translate-y-0.5",
-        "glass-secondary": "text-white/90 glass-btn-secondary hover:shadow-xl hover:-translate-y-0.5",
+        glass: "glass-surface text-white hover:bg-white/10 border border-white/20",
+        "glass-accent": "glass-surface-accent text-white hover:bg-accent/20 border border-accent/30",
+        "glass-success": "glass-surface-success text-white hover:bg-green-500/20 border border-green-500/30",
+        "glass-warning": "glass-surface-warning text-white hover:bg-yellow-500/20 border border-yellow-500/30",
+        "glass-destructive": "glass-surface-destructive text-white hover:bg-red-500/20 border border-red-500/30",
       },
       size: {
-        default: "h-12 px-6 py-3",
-        sm: "h-9 px-4 py-2 text-xs",
-        lg: "h-14 px-8 py-4 text-base",
-        icon: "h-12 w-12",
+        default: "h-10 px-4 py-2",
+        sm: "h-9 rounded-md px-3",
+        lg: "h-11 rounded-md px-8",
+        icon: "h-10 w-10",
       },
     },
     defaultVariants: {

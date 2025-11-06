@@ -146,13 +146,16 @@ def get_history_data(
     device_id: int = Query(..., description="设备ID"),
     start_time: Optional[str] = Query(None, description="开始时间(ISO格式)"),
     end_time: Optional[str] = Query(None, description="结束时间(ISO格式)"),
-    address: Optional[str] = Query(None, description="地址过滤"),
-    station_id: Optional[int] = Query(None, description="站号过滤"),
+    address: Optional[str] = Query(None, description="地址过滤(可为组合地址，如 100_s1)"),
+    station_id: Optional[int] = Query(None, description="站号过滤(与address配合使用)"),
     limit: int = Query(1000, description="数据条数限制"),
     offset: int = Query(0, description="数据偏移量"),
     current_user: User = Depends(get_current_user)
 ):
-    """获取历史数据"""
+    """获取历史数据
+    要求：当提供 address 时，必须提供 station_id 或者使用带站号后缀的组合地址（如 100_s1）。
+    查询逻辑：统一按分离的 address 与 station_id 两个字段过滤，避免不带站号造成多条数据返回。
+    """
     try:
             
         with db_manager.get_db() as db:
@@ -214,13 +217,26 @@ def get_history_data(
                 limit = 10000
             
             try:
-                # 构建查询地址，支持分离的地址和站号
-                query_address = address
-                if address and station_id is not None:
-                    # 如果同时提供了地址和站号，构建组合查询以兼容现有的query_history_data方法
-                    query_address = f"{address}_s{station_id}"
+                # 解析组合地址（如 100_s1），统一分离为 address 和 station_id
+                if address and station_id is None:
+                    import re
+                    m = re.match(r"^(.+)_s(\d+)$", address)
+                    if m:
+                        address = m.group(1)
+                        station_id = int(m.group(2))
+                        logger.info(f"解析组合地址: 原始='{m.group(0)}' -> address='{address}', station_id={station_id}")
+                    else:
+                        # 未提供站号且地址不含站号后缀，拒绝查询以避免返回多站号数据
+                        raise HTTPException(
+                            status_code=400,
+                            detail={
+                                'error': '缺少站号参数',
+                                'code': 'STATION_ID_REQUIRED',
+                                'message': '当提供address时，必须提供station_id或使用形如 address_s{station} 的组合地址'
+                            }
+                        )
 
-                # 从PostgreSQL查询历史数据（基于设备配置）
+                # 从PostgreSQL查询历史数据（按地址+站号过滤）
                 history_data = db_manager.query_history_data_by_device_config(
                     device_id=device_id,
                     start_time=start_time_dt,
@@ -238,7 +254,6 @@ def get_history_data(
                     'end_time': end_time_dt.isoformat(),
                     'address': address,
                     'station_id': station_id,
-                    'query_address': query_address,
                     'data_count': len(history_data),
                     'data': history_data
                 }

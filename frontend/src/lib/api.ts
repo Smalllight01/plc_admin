@@ -186,6 +186,9 @@ export interface Device {
   last_collect_time?: string
   description?: string
   byte_order?: string
+  // 多站点模式标记与默认站号
+  is_multi_station?: boolean
+  default_station_id?: number
   created_at: string
   updated_at: string
   status?: 'online' | 'offline' | 'error' | 'connecting'
@@ -337,6 +340,9 @@ export interface CreateDeviceRequest {
   is_active?: boolean
   description?: string
   byte_order?: string
+  // 多站点字段（可选创建）
+  is_multi_station?: boolean
+  default_station_id?: number
 }
 
 // 更新设备请求类型
@@ -351,6 +357,9 @@ export interface UpdateDeviceRequest {
   is_active?: boolean
   description?: string
   byte_order?: string
+  // 多站点字段（可选更新）
+  is_multi_station?: boolean
+  default_station_id?: number
 }
 
 // 数据查询参数类型

@@ -1,3 +1,4 @@
+@import "react-day-picker/dist/style.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -74,6 +75,14 @@
     --chart-3: 142 71% 45%;
     --chart-4: 48 96% 53%;
     --chart-5: 340 82% 52%;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
   .dark {
@@ -147,6 +156,14 @@
     --chart-3: 142 71% 55%;
     --chart-4: 48 96% 60%;
     --chart-5: 340 82% 60%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
   }
 }
 
@@ -211,6 +228,62 @@
 
 /* Novara风格玻璃拟态组件样式 */
 @layer components {
+  /* react-day-picker 统一风格覆盖（兼容默认样式结构） */
+  .rdp {
+    @apply rounded-2xl glass-surface-light p-3 text-white;
+  }
+  /* react-day-picker 主题与类名修正 */
+  .rdp-root {
+    /* 统一为“查询数据”按钮的翠绿色主题 */
+    --rdp-accent-color: #059669; /* emerald-600 */
+    --rdp-accent-background-color: rgba(5, 150, 105, 0.20);
+    --rdp-today-color: var(--rdp-accent-color);
+
+    /* 范围中间：提高对比度，不与文字颜色相近 */
+    --rdp-range_middle-background-color: rgba(5, 150, 105, 0.30);
+    --rdp-range_middle-color: #ffffff;
+
+    /* 范围起止：统一为主题色背景与白色文字 */
+    --rdp-range_start-color: #ffffff;
+    --rdp-range_start-date-background-color: #059669; /* emerald-600 */
+    --rdp-range_end-color: #ffffff;
+    --rdp-range_end-date-background-color: #059669;   /* emerald-600 */
+  }
+
+  .rdp-caption_label {
+    @apply text-sm font-semibold text-white/90;
+  }
+  /* 导航按钮实际类名为 rdp-button_next / rdp-button_previous，图标填充取决于 --rdp-accent-color */
+  .rdp-button_next,
+  .rdp-button_previous {
+    @apply rounded-xl hover:bg-emerald-600/20 focus:outline-none focus:ring-2 focus:ring-emerald-500;
+  }
+  .rdp-day {
+    @apply hover:bg-white/10 hover:text-white;
+  }
+  /* 选中日期：库默认仅设置边框，这里统一背景与文字颜色 */
+  .rdp-selected .rdp-day_button {
+    @apply bg-emerald-600 text-white hover:bg-emerald-700;
+  }
+  .rdp-day_today .rdp-day_button {
+    @apply ring-1 ring-emerald-500/40;
+  }
+  .rdp-outside {
+    @apply opacity-60;
+  }
+  .rdp-disabled {
+    @apply opacity-30;
+  }
+  .rdp-range_start .rdp-day_button,
+  .rdp-range_end .rdp-day_button {
+    @apply text-white rounded-lg;
+  }
+  .rdp-range_middle {
+    @apply rounded-lg;
+  }
+  .rdp-range_middle .rdp-day_button {
+    @apply text-white;
+  }
   /* 玻璃拟态卡片组件 */
   .glass-card {
     @apply bg-card/80 backdrop-blur-xl text-card-foreground rounded-3xl border border-white/10 relative;

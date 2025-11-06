@@ -111,6 +111,9 @@ class Device(Base):
     is_connected = Column(Boolean, default=False, comment='是否已连接')
     status = Column(String(20), default='offline', comment='设备状态(online/offline)')
     last_collect_time = Column(DateTime, comment='最后采集时间')
+    # 多站点配置
+    is_multi_station = Column(Boolean, default=False, comment='是否启用多站点')
+    default_station_id = Column(Integer, default=1, comment='默认站点ID')
     group_id = Column(Integer, ForeignKey('groups.id'), nullable=False, comment='所属分组ID')
     created_at = Column(DateTime, default=datetime.utcnow, comment='创建时间')
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, comment='更新时间')
@@ -199,6 +202,16 @@ class Device(Base):
                                 'outputMax': 10
                             }
                         }
+                    # 应用站点默认逻辑
+                    if self.is_modbus_device():
+                        if not self.is_multi_station:
+                            # 单站点模式统一应用默认站号
+                            normalized_addr['stationId'] = self.default_station_id or 1
+                        else:
+                            # 多站点模式下为缺失stationId的条目应用默认站号
+                            if not normalized_addr.get('stationId'):
+                                normalized_addr['stationId'] = self.default_station_id or 1
+
                     normalized_addresses.append(normalized_addr)
                 return normalized_addresses
 
@@ -215,7 +228,7 @@ class Device(Base):
                             'unit': '',
                             'description': '',
                             # 默认Modbus配置
-                            'stationId': 1,
+                            'stationId': self.default_station_id if self.is_modbus_device() else 1,
                             'functionCode': 3,
                             'registerType': 'holding',
                             'byteOrder': 'CDAB',
@@ -291,6 +304,8 @@ class Device(Base):
             'is_connected': self.is_connected,
             'status': self.status or 'offline',  # 设备状态
             'last_collect_time': self.last_collect_time.isoformat() if self.last_collect_time else None,
+            'is_multi_station': self.is_multi_station,
+            'default_station_id': self.default_station_id,
             'group_id': self.group_id,
             'group_name': self.group.name if self.group else None,
             'created_at': self.created_at.isoformat() if self.created_at else None,

@@ -65,6 +65,9 @@ def create_tables():
                 addresses JSONB NOT NULL DEFAULT '[]',
                 byte_order VARCHAR(10) DEFAULT 'CDAB',
                 description TEXT,
+                -- 多站点配置（初始化即包含，兼容旧库将由下方迁移补充）
+                is_multi_station BOOLEAN DEFAULT FALSE,
+                default_station_id INTEGER DEFAULT 1,
                 is_active BOOLEAN DEFAULT TRUE,
                 is_connected BOOLEAN DEFAULT FALSE,
                 status VARCHAR(20) DEFAULT 'offline',
@@ -175,6 +178,24 @@ def create_tables():
                 logger.debug(f"✅ 索引 {i+1} 创建成功")
             except Exception as e:
                 logger.warning(f"⚠️  索引 {i+1} 创建警告: {e}")
+                conn.rollback()
+
+        # 迁移：为设备与历史数据添加多站点相关列（幂等）
+        logger.info("检查并迁移多站点相关列...")
+        migrations_sql = [
+            # 设备表新增多站点配置
+            "ALTER TABLE devices ADD COLUMN IF NOT EXISTS is_multi_station BOOLEAN DEFAULT FALSE;",
+            "ALTER TABLE devices ADD COLUMN IF NOT EXISTS default_station_id INTEGER DEFAULT 1;",
+            # 历史数据表补充站点ID（旧版本缺失）
+            "ALTER TABLE device_data ADD COLUMN IF NOT EXISTS station_id INTEGER DEFAULT 1;",
+        ]
+        for i, sql in enumerate(migrations_sql):
+            try:
+                cursor.execute(sql)
+                conn.commit()
+                logger.info(f"✅ 迁移 {i+1} 应用成功")
+            except Exception as e:
+                logger.warning(f"⚠️  迁移 {i+1} 应用失败或已存在: {e}")
                 conn.rollback()
 
         logger.info("✅ 数据库表结构创建完成")

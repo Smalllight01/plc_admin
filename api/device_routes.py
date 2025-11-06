@@ -43,6 +43,9 @@ class DeviceCreateRequest(BaseModel):
     byte_order: str = 'CDAB'
     description: Optional[str] = None
     is_active: bool = True
+    # 多站点模式：是否启用以及默认站号
+    is_multi_station: Optional[bool] = False
+    default_station_id: Optional[int] = 1
 
 class DeviceUpdateRequest(BaseModel):
     """设备更新请求模型"""
@@ -56,6 +59,9 @@ class DeviceUpdateRequest(BaseModel):
     byte_order: Optional[str] = None
     description: Optional[str] = None
     is_active: Optional[bool] = None
+    # 多站点模式相关字段（可选更新）
+    is_multi_station: Optional[bool] = None
+    default_station_id: Optional[int] = None
 
 class ApiResponse(BaseModel):
     """API响应模型"""
@@ -165,7 +171,10 @@ async def create_device(
     device_data: DeviceCreateRequest,
     current_user: dict = Depends(get_admin_user)
 ):
-    """创建新设备"""
+    """创建新设备
+    - 支持多站点字段：`is_multi_station` 和 `default_station_id`
+    - 将 `addresses` 序列化为 JSON 字符串存储
+    """
     try:
         with db_manager.get_db() as db:
             # 检查分组是否存在
@@ -205,7 +214,9 @@ async def create_device(
                 group_id=device_data.group_id,
                 byte_order=device_data.byte_order,
                 description=device_data.description,
-                is_active=device_data.is_active
+                is_active=device_data.is_active,
+                is_multi_station=bool(device_data.is_multi_station or False),
+                default_station_id=int(device_data.default_station_id or 1)
             )
             
             db.add(device)
@@ -245,7 +256,10 @@ async def update_device(
     device_data: DeviceUpdateRequest,
     current_user: dict = Depends(get_admin_user)
 ):
-    """更新设备信息"""
+    """更新设备信息
+    - 支持更新多站点模式字段：`is_multi_station`、`default_station_id`
+    - 特殊处理 `addresses`：数组入库前转为 JSON 字符串
+    """
     try:
         with db_manager.get_db() as db:
             device = db.query(Device).filter(Device.id == device_id).first()

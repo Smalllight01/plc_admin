@@ -385,7 +385,8 @@ export default function UsersPage() {
                           />
                           <Button
                             type="button"
-                            className="glass-btn absolute right-2 top-2 h-8 w-8 p-0"
+                            variant="glass"
+                            className="absolute right-2 top-2 h-8 w-8 p-0"
                             onClick={() => setShowPassword(!showPassword)}
                           >
                             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -458,14 +459,14 @@ export default function UsersPage() {
                     </div>
                     <DialogFooter className="gap-3">
                       <Button
-                        className="glass-btn"
+                        variant="glass"
                         onClick={() => setShowCreateDialog(false)}
                         disabled={createMutation.isPending}
                       >
                         取消
                       </Button>
                       <Button
-                        className="glass-btn-primary"
+                        variant="glass-primary"
                         onClick={handleCreate}
                         disabled={createMutation.isPending}
                       >
@@ -543,7 +544,7 @@ export default function UsersPage() {
                     请检查网络连接或稍后重试
                   </p>
                   <Button
-                    className="glass-btn-primary"
+                    variant="glass-primary"
                     onClick={() => refetch()}
                   >
                     <RefreshCw className="h-5 w-5 mr-2" />
@@ -551,35 +552,35 @@ export default function UsersPage() {
                   </Button>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b border-white/10">
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/70">用户名</th>
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/70">姓名</th>
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/70">邮箱</th>
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/70">角色</th>
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/70">状态</th>
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/70">创建时间</th>
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/70">最后登录</th>
-                        <th className="text-right px-6 py-4 text-sm font-semibold text-white/70">操作</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/5">
+                <div className="w-full">
+                  <Table className="w-full">
+                    <TableHeader>
+                      <TableRow className="border-b border-white/10">
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">用户名</TableHead>
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">姓名</TableHead>
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">邮箱</TableHead>
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">角色</TableHead>
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">状态</TableHead>
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">创建时间</TableHead>
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">最后登录</TableHead>
+                        <TableHead className="text-right px-6 py-4 text-sm font-semibold text-white/90">操作</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody className="divide-y divide-white/5">
                       {isLoading ? (
-                        <tr>
-                          <td colSpan={8} className="text-center py-16">
+                        <TableRow>
+                          <TableCell colSpan={8} className="text-center py-16">
                             <div className="flex flex-col items-center justify-center space-y-4">
                               <div className="p-4 rounded-2xl glass-surface-light">
                                 <div className="animate-spin rounded-full h-8 w-8 border-4 border-white/20 border-t-accent"></div>
                               </div>
                               <span className="text-white/70">加载用户数据中...</span>
                             </div>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ) : users.length === 0 ? (
-                        <tr>
-                          <td colSpan={8} className="text-center py-16">
+                        <TableRow>
+                          <TableCell colSpan={8} className="text-center py-16">
                             <div className="flex flex-col items-center space-y-4">
                               <div className="p-6 rounded-2xl glass-surface-light">
                                 <Users className="h-16 w-16 text-white/60" />
@@ -592,7 +593,7 @@ export default function UsersPage() {
                               </p>
                               {!searchTerm && roleFilter === 'all' && (
                                 <Button
-                                  className="glass-btn-primary"
+                                  variant="glass"
                                   onClick={() => setShowCreateDialog(true)}
                                 >
                                   <Plus className="h-5 w-5 mr-2" />
@@ -600,60 +601,51 @@ export default function UsersPage() {
                                 </Button>
                               )}
                             </div>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ) : (
                         users.map((user) => {
                           const roleInfo = getRoleInfo(user.role)
                           return (
-                            <tr key={user.id} className="hover:bg-white/5 transition-colors duration-200">
-                              <td className="px-6 py-4">
+                            <TableRow key={user.id} className="hover:bg-white/5 transition-colors duration-200">
+                              <TableCell className="px-6 py-4">
                                 <div className="flex items-center gap-3">
                                   <div className="p-2 rounded-2xl bg-blue-500/20 backdrop-blur ring-1 ring-blue-500/30">
                                     <UserIcon className="h-4 w-4 text-blue-400" />
                                   </div>
                                   <div className="font-semibold text-white text-sm">{user.username}</div>
                                 </div>
-                              </td>
-                              <td className="px-6 py-4 text-sm text-white/80">
+                              </TableCell>
+                              <TableCell className="px-6 py-4 text-sm text-white/80">
                                 {user.full_name || '-'}
-                              </td>
-                              <td className="px-6 py-4 text-sm text-white/80">
+                              </TableCell>
+                              <TableCell className="px-6 py-4 text-sm text-white/80">
                                 {user.email || '-'}
-                              </td>
-                              <td className="px-6 py-4">
-                                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${
-                                  user.role === 'super_admin'
-                                    ? 'bg-red-500/20 backdrop-blur ring-1 ring-red-500/30 text-red-400'
-                                    : user.role === 'admin'
-                                    ? 'bg-accent/20 backdrop-blur ring-1 ring-accent/30 text-accent'
-                                    : 'glass-surface-light text-white/80'
-                                }`}>
+                              </TableCell>
+                              <TableCell className="px-6 py-4">
+                                <Badge variant={roleInfo.variant} className="gap-1.5 px-2.5 py-1.5">
                                   <roleInfo.icon className="h-3.5 w-3.5" />
                                   <span className="text-xs font-semibold">{roleInfo.label}</span>
-                                </div>
-                              </td>
-                              <td className="px-6 py-4">
-                                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${
-                                  user.is_active
-                                    ? 'bg-emerald-500/20 backdrop-blur ring-1 ring-emerald-500/30 text-emerald-400'
-                                    : 'glass-surface-light text-white/60'
-                                }`}>
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="px-6 py-4">
+                                <Badge variant={user.is_active ? 'glass-success' : 'outline'} className="gap-1.5 px-2.5 py-1.5">
                                   <span className="text-xs font-semibold">
                                     {user.is_active ? '活跃' : '禁用'}
                                   </span>
-                                </div>
-                              </td>
-                              <td className="px-6 py-4 text-sm text-white/60">
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="px-6 py-4 text-sm text-white/60">
                                 {formatDateTime(user.created_at)}
-                              </td>
-                              <td className="px-6 py-4 text-sm text-white/60">
+                              </TableCell>
+                              <TableCell className="px-6 py-4 text-sm text-white/60">
                                 {user.last_login ? formatDateTime(user.last_login) : '从未登录'}
-                              </td>
-                              <td className="px-6 py-4">
+                              </TableCell>
+                              <TableCell className="px-6 py-4">
                                 <div className="flex items-center justify-end gap-2">
                                   <Button
-                                    className="glass-btn h-8 w-8 p-0"
+                                    variant="glass"
+                                    className="h-8 w-8 p-0"
                                     size="sm"
                                     onClick={() => handleEdit(user)}
                                     disabled={isLoading_}
@@ -661,7 +653,8 @@ export default function UsersPage() {
                                     <Edit className="h-4 w-4" />
                                   </Button>
                                   <Button
-                                    className="glass-btn h-8 w-8 p-0 hover:bg-red-500/20 hover:border-red-500/30"
+                                    variant="glass"
+                                    className="h-8 w-8 p-0 hover:bg-red-500/20 hover:border-red-500/30"
                                     size="sm"
                                     onClick={() => handleDelete(user)}
                                     disabled={isLoading_}
@@ -669,13 +662,13 @@ export default function UsersPage() {
                                     <Trash2 className="h-4 w-4 text-red-400" />
                                   </Button>
                                 </div>
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           )
                         })
                       )}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               )}
             </div>
@@ -721,7 +714,8 @@ export default function UsersPage() {
                     />
                     <Button
                       type="button"
-                      className="glass-btn absolute right-2 top-2 h-8 w-8 p-0"
+                      variant="glass"
+                      className="absolute right-2 top-2 h-8 w-8 p-0"
                       onClick={() => setShowPassword(!showPassword)}
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -794,7 +788,7 @@ export default function UsersPage() {
               </div>
               <DialogFooter className="gap-3">
                 <Button
-                  className="glass-btn"
+                  variant="glass"
                   onClick={() => {
                     setShowEditDialog(false)
                     setEditingUser(null)
@@ -805,7 +799,7 @@ export default function UsersPage() {
                   取消
                 </Button>
                 <Button
-                  className="glass-btn-primary"
+                  variant="glass-primary"
                   onClick={handleUpdate}
                   disabled={updateMutation.isPending}
                 >

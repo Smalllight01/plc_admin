@@ -18,6 +18,7 @@ import {
   ChartLegendContent,
   type ChartConfig,
 } from '@/components/ui/chart'
+import { getChartColors } from '@/lib/design-tokens'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
@@ -68,19 +69,14 @@ interface RealtimeChartProps {
 }
 
 /**
- * 生成图表颜色配置
+ * 生成图表颜色配置（使用统一的 Design Tokens 配色）
+ * @param addresses - 地址配置数组
+ * @returns 图表颜色配置对象，按地址映射颜色
  */
 function generateChartConfig(addresses: AddressConfig[]): ChartConfig {
-  const colors = [
-    'hsl(var(--chart-1))',
-    'hsl(var(--chart-2))',
-    'hsl(var(--chart-3))',
-    'hsl(var(--chart-4))',
-    'hsl(var(--chart-5))',
-  ]
-  
+  const colors = getChartColors()
   const config: ChartConfig = {}
-  
+
   addresses.forEach((addr, index) => {
     const colorIndex = index % colors.length
     config[addr.address] = {
@@ -88,7 +84,7 @@ function generateChartConfig(addresses: AddressConfig[]): ChartConfig {
       color: colors[colorIndex],
     }
   })
-  
+
   return config
 }
 
@@ -131,6 +127,9 @@ export function RealtimeChart({
   
   /**
    * 更新图表数据
+   * 说明：后端实时数据中每个地址可能返回一个对象（包含 value、unit、type 等），
+   * 这里对每个数据点进行规范化，优先读取对象中的 value 字段；若为原始数值或可解析的字符串也支持。
+   * 该处理确保图表接收到纯数值，避免曲线不显示的问题。
    */
   useEffect(() => {
     if (!realtimeData || realtimeData.length === 0) {
@@ -155,12 +154,25 @@ export function RealtimeChart({
       // 添加每个地址的值
       Object.entries(item.data || {}).forEach(([address, value]) => {
         if (value !== undefined && value !== null) {
-          // 确保数值类型
-          const numericValue = typeof value === 'number' 
-            ? value 
-            : parseFloat(String(value))
-          
-          if (!isNaN(numericValue)) {
+          let numericValue: number | undefined
+
+          // 支持对象格式 { value: number, ... }
+          if (typeof value === 'object') {
+            const v: any = (value as any).value
+            if (typeof v === 'number') {
+              numericValue = v
+            } else if (v !== undefined && v !== null) {
+              const parsed = parseFloat(String(v))
+              if (!isNaN(parsed)) numericValue = parsed
+            }
+          } else if (typeof value === 'number') {
+            numericValue = value
+          } else {
+            const parsed = parseFloat(String(value))
+            if (!isNaN(parsed)) numericValue = parsed
+          }
+
+          if (numericValue !== undefined && !isNaN(numericValue)) {
             dataPoint[address] = numericValue
           }
         }

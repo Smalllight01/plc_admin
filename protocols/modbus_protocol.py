@@ -232,7 +232,7 @@ class ModbusProtocolHandler(BaseProtocolHandler):
             logger.error(f"{self.device.name}: {addr} - {error_msg}")
             # 存储解析错误到PostgreSQL
             try:
-                from database import db_manager
+                from core.database import db_manager
                 db_manager.write_communication_error(
                     device_id=self.device.id,
                     device_name=self.device.name,
@@ -264,7 +264,7 @@ class ModbusProtocolHandler(BaseProtocolHandler):
             logger.error(f"Modbus网络通信失败 {self.device.name} ({error_context}): {full_error_msg}")
             # 存储网络错误到PostgreSQL
             try:
-                from database import db_manager
+                from core.database import db_manager
                 db_manager.write_communication_error(
                     device_id=self.device.id,
                     device_name=self.device.name,
@@ -281,7 +281,7 @@ class ModbusProtocolHandler(BaseProtocolHandler):
             logger.warning(f"Modbus数据读取失败但PLC在线 {self.device.name} ({error_context}): {full_error_msg}")
             # 存储读取错误到PostgreSQL
             try:
-                from database import db_manager
+                from core.database import db_manager
                 db_manager.write_communication_error(
                     device_id=self.device.id,
                     device_name=self.device.name,
@@ -548,13 +548,13 @@ class ModbusProtocolHandler(BaseProtocolHandler):
             else:
                 self.last_error = connect_result.Message
                 logger.error(f"Modbus PLC连接失败 {self.device.name}: {connect_result.Message}")
-                from database import db_manager
+                from core.database import db_manager
                 db_manager.write_communication_error(self.device.id, self.device.name, connect_result.Message)
                 return False
         except Exception as e:
             self.last_error = str(e)
             logger.error(f"Modbus PLC连接异常 {self.device.name}: {e}")
-            from database import db_manager
+            from core.database import db_manager
             db_manager.write_communication_error(self.device.id, self.device.name, str(e))
             return False
 

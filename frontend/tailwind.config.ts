@@ -54,7 +54,6 @@ const config: Config = {
   				DEFAULT: 'hsl(var(--card))',
   				foreground: 'hsl(var(--card-foreground))'
   			},
-  			// 新增玻璃拟态风格色彩
   			surface: {
   				DEFAULT: 'rgba(24, 24, 27, 0.95)',
   				light: 'rgba(39, 39, 42, 0.8)',
@@ -66,6 +65,16 @@ const config: Config = {
   				'3': 'hsl(var(--chart-3))',
   				'4': 'hsl(var(--chart-4))',
   				'5': 'hsl(var(--chart-5))'
+  			},
+  			sidebar: {
+  				DEFAULT: 'hsl(var(--sidebar-background))',
+  				foreground: 'hsl(var(--sidebar-foreground))',
+  				primary: 'hsl(var(--sidebar-primary))',
+  				'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
+  				accent: 'hsl(var(--sidebar-accent))',
+  				'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
+  				border: 'hsl(var(--sidebar-border))',
+  				ring: 'hsl(var(--sidebar-ring))'
   			}
   		},
   		borderRadius: {
@@ -90,9 +99,13 @@ const config: Config = {
   					height: '0'
   				}
   			},
-  			'float': {
-  				'0%, 100%': { transform: 'translateY(0px)' },
-  				'50%': { transform: 'translateY(-10px)' }
+  			float: {
+  				'0%, 100%': {
+  					transform: 'translateY(0px)'
+  				},
+  				'50%': {
+  					transform: 'translateY(-10px)'
+  				}
   			},
   			'slide-up': {
   				from: {
@@ -115,8 +128,12 @@ const config: Config = {
   				}
   			},
   			'fade-in': {
-  				from: { opacity: '0' },
-  				to: { opacity: '1' }
+  				from: {
+  					opacity: '0'
+  				},
+  				to: {
+  					opacity: '1'
+  				}
   			},
   			'scale-in': {
   				from: {
@@ -128,50 +145,94 @@ const config: Config = {
   					opacity: '1'
   				}
   			},
-  			// 新增Novara风格的动画
-  			'fadeInUp': {
-  				from: { opacity: '0', transform: 'translateY(20px)', filter: 'blur(4px)' },
-  				to: { opacity: '1', transform: 'translateY(0)', filter: 'blur(0px)' }
+  			fadeInUp: {
+  				from: {
+  					opacity: '0',
+  					transform: 'translateY(20px)',
+  					filter: 'blur(4px)'
+  				},
+  				to: {
+  					opacity: '1',
+  					transform: 'translateY(0)',
+  					filter: 'blur(0px)'
+  				}
   			},
-  			'fadeInDown': {
-  				from: { opacity: '0', transform: 'translateY(-20px)', filter: 'blur(4px)' },
-  				to: { opacity: '1', transform: 'translateY(0)', filter: 'blur(0px)' }
+  			fadeInDown: {
+  				from: {
+  					opacity: '0',
+  					transform: 'translateY(-20px)',
+  					filter: 'blur(4px)'
+  				},
+  				to: {
+  					opacity: '1',
+  					transform: 'translateY(0)',
+  					filter: 'blur(0px)'
+  				}
   			},
-  			'fadeInLeft': {
-  				from: { opacity: '0', transform: 'translateX(-30px)', filter: 'blur(4px)' },
-  				to: { opacity: '1', transform: 'translateX(0)', filter: 'blur(0px)' }
+  			fadeInLeft: {
+  				from: {
+  					opacity: '0',
+  					transform: 'translateX(-30px)',
+  					filter: 'blur(4px)'
+  				},
+  				to: {
+  					opacity: '1',
+  					transform: 'translateX(0)',
+  					filter: 'blur(0px)'
+  				}
   			},
-  			'fadeInRight': {
-  				from: { opacity: '0', transform: 'translateX(30px)', filter: 'blur(4px)' },
-  				to: { opacity: '1', transform: 'translateX(0)', filter: 'blur(0px)' }
+  			fadeInRight: {
+  				from: {
+  					opacity: '0',
+  					transform: 'translateX(30px)',
+  					filter: 'blur(4px)'
+  				},
+  				to: {
+  					opacity: '1',
+  					transform: 'translateX(0)',
+  					filter: 'blur(0px)'
+  				}
   			},
-  			'slideInLeft': {
-  				from: { opacity: '0', transform: 'translateX(-40px)', filter: 'blur(6px)' },
-  				to: { opacity: '1', transform: 'translateX(0)', filter: 'blur(0px)' }
+  			slideInLeft: {
+  				from: {
+  					opacity: '0',
+  					transform: 'translateX(-40px)',
+  					filter: 'blur(6px)'
+  				},
+  				to: {
+  					opacity: '1',
+  					transform: 'translateX(0)',
+  					filter: 'blur(0px)'
+  				}
   			},
-  			'fadeIn': {
-  				from: { opacity: '0', filter: 'blur(2px)' },
-  				to: { opacity: '1', filter: 'blur(0px)' }
+  			fadeIn: {
+  				from: {
+  					opacity: '0',
+  					filter: 'blur(2px)'
+  				},
+  				to: {
+  					opacity: '1',
+  					filter: 'blur(0px)'
+  				}
   			}
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out',
-  			'float': 'float 3s ease-in-out infinite',
+  			float: 'float 3s ease-in-out infinite',
   			'slide-up': 'slideUp 0.3s ease-out',
   			'slide-down': 'slideDown 0.3s ease-out',
   			'fade-in': 'fadeIn 0.5s ease-out',
   			'scale-in': 'scaleIn 0.2s ease-out',
-  			// Novara风格的动画类
-  			'fadeInUp': 'fadeInUp 0.6s ease-out',
-  			'fadeInDown': 'fadeInDown 0.6s ease-out',
-  			'fadeInLeft': 'fadeInLeft 0.8s ease-out',
-  			'fadeInRight': 'fadeInRight 0.8s ease-out',
-  			'slideInLeft': 'slideInLeft 0.8s ease-out',
-  			'fadeIn': 'fadeIn 0.6s ease-out'
+  			fadeInUp: 'fadeInUp 0.6s ease-out',
+  			fadeInDown: 'fadeInDown 0.6s ease-out',
+  			fadeInLeft: 'fadeInLeft 0.8s ease-out',
+  			fadeInRight: 'fadeInRight 0.8s ease-out',
+  			slideInLeft: 'slideInLeft 0.8s ease-out',
+  			fadeIn: 'fadeIn 0.6s ease-out'
   		},
   		boxShadow: {
-  			'neumorphic': 'var(--shadow)',
+  			neumorphic: 'var(--shadow)',
   			'neumorphic-hover': 'var(--card-shadow-hover)',
   			'neumorphic-lg': 'var(--shadow-lg)',
   			'neumorphic-xl': 'var(--shadow-xl)',

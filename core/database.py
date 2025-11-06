@@ -9,6 +9,7 @@ from psycopg2.extras import RealDictCursor, Json
 import psycopg2.extras
 from contextlib import contextmanager
 from typing import Generator, List, Dict, Any, Optional, Union
+from decimal import Decimal
 import os
 import json
 from datetime import datetime, timedelta, timezone
@@ -54,12 +55,22 @@ class PostgreSQLManager:
 
         self.pool = None
         self.executor = ThreadPoolExecutor(max_workers=10)
+        # 记录时间列名称，兼容不同初始化脚本的差异
+        self._device_data_time_col = 'created_at'
+        self._collect_logs_time_col = 'timestamp'
+        self._device_data_has_response_time = True
 
         # 初始化数据库
         self.init_database()
 
     def init_database(self):
-        """初始化数据库（仅支持连接池模式）"""
+        """初始化数据库（仅支持连接池模式）
+
+        说明：
+        - 建立连接池并测试连接。
+        - 检测并缓存 device_data 与 collect_logs 的时间列名，以兼容不同版本（`created_at`/`timestamp` 与 `collect_time`/`timestamp`）。
+        - 确保统计视图 `statistics_overview` 存在，避免运行时出现 “relation ... does not exist” 的错误。
+        """
         try:
             logger.info("正在初始化PostgreSQL数据库连接...")
             logger.info(f"数据库配置: {self.pg_config['host']}:{self.pg_config['port']}/{self.pg_config['database']}")
@@ -78,6 +89,12 @@ class PostgreSQLManager:
                 version = cursor.fetchone()
                 logger.info(f"PostgreSQL版本: {version['version']}")
 
+                # 检测时间列，兼容不同表结构
+                self._detect_time_columns(cursor)
+
+                # 确保统计视图存在
+                self._ensure_statistics_overview_view(cursor, conn)
+
             logger.info("PostgreSQL数据库连接初始化成功")
             logger.info("注意：表结构和超级管理员需要通过 init_postgresql_db.py 创建")
 
@@ -91,6 +108,116 @@ class PostgreSQLManager:
             logger.info("5. 确认数据库已创建: CREATE DATABASE plc_admin;")
 
             raise
+
+    def _detect_time_columns(self, cursor):
+        """检测并缓存 `device_data` 与 `collect_logs` 时间列名及响应时间可用性
+
+        兼容两类历史表结构：
+        - device_data: 可能使用 `created_at` 或 `timestamp`
+        - collect_logs: 可能使用 `collect_time` 或 `timestamp`
+        - device_data.response_time: 某些版本不存在，则改用 collect_logs 的响应时间统计
+        """
+        try:
+            # 检查 device_data 时间列
+            cursor.execute("""
+                SELECT column_name FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'device_data'
+                    AND column_name IN ('created_at', 'timestamp')
+            """)
+            cols = {row['column_name'] for row in cursor.fetchall()}
+            if 'created_at' in cols:
+                self._device_data_time_col = 'created_at'
+            elif 'timestamp' in cols:
+                self._device_data_time_col = 'timestamp'
+            else:
+                # 默认回退
+                self._device_data_time_col = 'created_at'
+
+            # 检查 device_data.response_time 列是否存在
+            cursor.execute("""
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'device_data'
+                    AND column_name = 'response_time'
+            """)
+            self._device_data_has_response_time = bool(cursor.fetchone())
+
+            # 检查 collect_logs 时间列
+            cursor.execute("""
+                SELECT column_name FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'collect_logs'
+                    AND column_name IN ('collect_time', 'timestamp')
+            """)
+            ccols = {row['column_name'] for row in cursor.fetchall()}
+            if 'collect_time' in ccols:
+                self._collect_logs_time_col = 'collect_time'
+            elif 'timestamp' in ccols:
+                self._collect_logs_time_col = 'timestamp'
+            else:
+                self._collect_logs_time_col = 'timestamp'
+
+            logger.info(
+                f"时间列检测：device_data.{self._device_data_time_col}，"
+                f"collect_logs.{self._collect_logs_time_col}，"
+                f"device_data.response_time={'存在' if self._device_data_has_response_time else '不存在'}"
+            )
+        except Exception as e:
+            logger.warning(f"检测时间列失败，使用默认列名: {e}")
+
+    def _ensure_statistics_overview_view(self, cursor, conn):
+        """确保统计视图 `statistics_overview` 存在并可用
+
+        逻辑：
+        - 检查视图是否存在，若不存在则创建。
+        - 创建时根据已检测的时间列与响应时间来源（device_data 或 collect_logs）生成兼容SQL。
+        """
+        try:
+            # 检查视图是否存在
+            cursor.execute(
+                """
+                SELECT 1 FROM pg_views
+                WHERE schemaname = 'public' AND viewname = 'statistics_overview'
+                """
+            )
+            exists = bool(cursor.fetchone())
+
+            # 组合响应时间统计表达式
+            if self._device_data_has_response_time:
+                avg_resp_expr = (
+                    f"(SELECT AVG(response_time) FROM device_data "
+                    f"WHERE {self._device_data_time_col} > CURRENT_TIMESTAMP - INTERVAL '1 hour' "
+                    f"AND response_time IS NOT NULL)"
+                )
+            else:
+                avg_resp_expr = (
+                    f"(SELECT AVG(response_time) FROM collect_logs "
+                    f"WHERE {self._collect_logs_time_col} > CURRENT_TIMESTAMP - INTERVAL '1 hour' "
+                    f"AND success = TRUE)"
+                )
+
+            view_sql = (
+                "CREATE OR REPLACE VIEW statistics_overview AS\n" 
+                "SELECT\n"
+                "    (SELECT COUNT(*) FROM devices WHERE is_active = TRUE) AS total_devices,\n"
+                "    (SELECT COUNT(*) FROM devices WHERE is_active = TRUE AND is_connected = TRUE) AS connected_devices,\n"
+                "    (SELECT COUNT(*) FROM devices WHERE is_active = TRUE AND status = 'online') AS online_devices,\n"
+                f"    (SELECT COUNT(*) FROM device_data WHERE {self._device_data_time_col} > CURRENT_TIMESTAMP - INTERVAL '1 hour') AS data_points_last_hour,\n"
+                "    (SELECT COUNT(*) FROM anomaly_records WHERE detected_at >= CURRENT_DATE) AS anomalies_today,\n"
+                f"    {avg_resp_expr} AS avg_response_time,\n"
+                "    (SELECT COUNT(*) FROM devices WHERE is_active = TRUE AND status = 'offline') AS offline_devices;"
+            )
+
+            if not exists:
+                cursor.execute(view_sql)
+                conn.commit()
+                logger.info("已创建视图: statistics_overview")
+            else:
+                # 强制更新为兼容版本，避免旧定义依赖不存在列
+                cursor.execute(view_sql)
+                conn.commit()
+                logger.info("已更新视图: statistics_overview（兼容列定义）")
+        except Exception as e:
+            logger.error(f"创建/更新 statistics_overview 视图失败: {e}")
+            conn.rollback()
 
     @contextmanager
     def get_connection(self):
@@ -372,24 +499,76 @@ class PostgreSQLManager:
     def write_communication_error(self, device_id: int, device_name: str, error_message: str,
                                  error_type: str = "connection_failed", severity: str = "high",
                                  address: str = None, station_id: int = None, timestamp=None):
-        """写入通信异常数据"""
+        """
+        写入通信异常数据（动态适配不同版本的 anomaly_records 表结构）
+
+        兼容性说明：
+        - 历史版本使用列 `description`，新版本使用 `anomaly_description`；本函数会自动选择存在的列并统一填充内容。
+        - 新版本可能包含 `device_name`、`station_id`、`address`，若不存在则跳过写入以避免报错。
+        - 默认将 `anomaly_type` 写入为 `communication_error`，`value` 若存在则写入 NULL。
+        - 时间戳默认使用 UTC。
+
+        参数：
+        - device_id：设备ID
+        - device_name：设备名称（若表含 `device_name` 会写入，否则忽略）
+        - error_message：错误描述，将作为异常描述内容
+        - error_type：错误类型（仅用于日志）
+        - severity：严重程度（low/medium/high），默认 high
+        - address：PLC地址（若表含 `address` 会写入）
+        - station_id：站号（若表含 `station_id` 会写入）
+        - timestamp：检测时间，默认当前UTC
+        """
         try:
             with self.get_cursor() as (cursor, conn):
-                insert_query = """
-                INSERT INTO anomaly_records (
-                    device_id, device_name, address, station_id,
-                    anomaly_type, anomaly_description, value, severity, detected_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-                """
+                # 检测 anomaly_records 可用列（兼容不同版本表结构）
+                try:
+                    cursor.execute(
+                        """
+                        SELECT column_name FROM information_schema.columns
+                        WHERE table_schema = 'public' AND table_name = 'anomaly_records'
+                        """
+                    )
+                    cols = {row['column_name'] for row in cursor.fetchall()}
+                except Exception:
+                    cols = set()
 
                 if not timestamp:
                     timestamp = datetime.now(timezone.utc)
 
-                cursor.execute(insert_query, (
-                    device_id, device_name, address or 'communication', station_id or 1,
-                    'communication_error', f"通信异常: {error_message}", None,
-                    severity, timestamp
-                ))
+                # 基础列（必填）
+                columns = ["device_id", "anomaly_type", "severity", "detected_at"]
+                values = [device_id, "communication_error", severity, timestamp]
+
+                # 可选列（按存在性追加）
+                if "device_name" in cols:
+                    columns.append("device_name")
+                    values.append(device_name)
+
+                if "address" in cols:
+                    columns.append("address")
+                    values.append(address or "communication")
+
+                if "station_id" in cols:
+                    columns.append("station_id")
+                    values.append(station_id or 1)
+
+                # 描述列兼容：优先 anomaly_description，其次 description
+                if "anomaly_description" in cols:
+                    columns.append("anomaly_description")
+                    values.append(f"通信异常: {error_message}")
+                elif "description" in cols:
+                    columns.append("description")
+                    values.append(f"通信异常: {error_message}")
+
+                # 值列兼容：若存在则写入 NULL
+                if "value" in cols:
+                    columns.append("value")
+                    values.append(None)
+
+                placeholders = ", ".join(["%s"] * len(values))
+                insert_query = f"INSERT INTO anomaly_records ({', '.join(columns)}) VALUES ({placeholders})"
+
+                cursor.execute(insert_query, values)
 
                 conn.commit()
                 logger.info(f"记录通信异常: {device_name}({device_id}) - {error_type}: {error_message}")
@@ -458,7 +637,7 @@ class PostgreSQLManager:
             return []
 
     def query_history_data(self, device_id: int, start_time: datetime, end_time: datetime,
-                          address: str = None, limit: int = 1000, offset: int = 0):
+                          address: str = None, station_id: int = None, limit: int = 1000, offset: int = 0):
         """查询历史数据"""
         try:
             with self.get_cursor() as (cursor, conn):
@@ -473,6 +652,10 @@ class PostgreSQLManager:
                 if address:
                     query += " AND address = %s"
                     params.append(address)
+
+                if station_id is not None:
+                    query += " AND station_id = %s"
+                    params.append(station_id)
 
                 query += " ORDER BY created_at DESC"
 
@@ -511,8 +694,8 @@ class PostgreSQLManager:
     def query_history_data_by_device_config(self, device_id: int, start_time: datetime, end_time: datetime,
                                           address: str = None, station_id: int = None, limit: int = 1000, offset: int = 0):
         """根据设备配置查询历史数据（兼容方法）"""
-        # 忽略station_id参数，因为现有的query_history_data方法不支持
-        return self.query_history_data(device_id, start_time, end_time, address, limit, offset)
+        # 支持按站号过滤
+        return self.query_history_data(device_id, start_time, end_time, address, station_id, limit, offset)
 
     def query_statistics(self, device_id: int, start_time: datetime, end_time: datetime):
         """查询统计数据"""
@@ -575,7 +758,14 @@ class PostgreSQLManager:
 
     def query_anomalies(self, device_id: int = None, group_id: int = None,
                        start_time: datetime = None, end_time: datetime = None):
-        """查询异常数据"""
+        """查询异常数据
+
+        说明：
+        - 从 `anomaly_records` 读取异常记录；
+        - 历史版本的 `anomaly_records` 不包含 `device_name` 列，因此通过联表 `devices` 获取设备名称；
+        - `station_id`、`address` 在部分版本中可能不存在，动态检测字段存在性并提供安全别名；
+        - 使用别名 `ar` 明确列来源，避免联表后的字段歧义。
+        """
         try:
             with self.get_cursor() as (cursor, conn):
                 # 设置默认时间范围，使用UTC时区
@@ -584,25 +774,68 @@ class PostgreSQLManager:
                 if not start_time:
                     start_time = end_time - timedelta(hours=24)
 
+                # 检测 anomaly_records 可用列（兼容不同版本表结构）
+                try:
+                    cursor.execute(
+                        """
+                        SELECT column_name FROM information_schema.columns
+                        WHERE table_schema = 'public' AND table_name = 'anomaly_records'
+                        """
+                    )
+                    cols = {row['column_name'] for row in cursor.fetchall()}
+                except Exception:
+                    cols = set()
+
+                has_address = 'address' in cols
+                has_station_id = 'station_id' in cols
+                has_anomaly_description = 'anomaly_description' in cols
+                has_description_col = 'description' in cols
+                has_value_col = 'value' in cols
+                has_device_name_col = 'device_name' in cols
+
+                # 构造安全的选择字段，始终提供别名，避免 KeyError
+                address_field = "ar.address" if has_address else "NULL"
+                station_field = "ar.station_id" if has_station_id else "NULL"
+                # 兼容不同版本描述列：优先 anomaly_description，其次 description
+                description_field = (
+                    "ar.anomaly_description" if has_anomaly_description else (
+                        "ar.description" if has_description_col else "NULL"
+                    )
+                )
+                # 兼容不同版本的值列：旧版本可能无 value
+                value_field = "ar.value" if has_value_col else "NULL"
+                # 兼容设备名：若表中存在 device_name，则优先使用；否则用设备表名称
+                device_name_field = (
+                    "COALESCE(ar.device_name, d.name)" if has_device_name_col else "d.name"
+                )
+
                 # 构建查询条件
-                conditions = ["detected_at BETWEEN %s AND %s"]
+                conditions = ["ar.detected_at BETWEEN %s AND %s"]
                 params = [start_time, end_time]
 
                 if device_id:
-                    conditions.append("device_id = %s")
+                    conditions.append("ar.device_id = %s")
                     params.append(device_id)
                 elif group_id:
                     # 如果指定了分组，查询该分组下的设备
-                    conditions.append("device_id IN (SELECT id FROM devices WHERE group_id = %s)")
+                    conditions.append("ar.device_id IN (SELECT id FROM devices WHERE group_id = %s)")
                     params.append(group_id)
 
                 query = f"""
                 SELECT
-                    device_id, device_name, address, station_id,
-                    anomaly_type, anomaly_description, value, severity, detected_at
-                FROM anomaly_records
+                    ar.device_id,
+                    {device_name_field} AS device_name,
+                    {address_field} AS address,
+                    {station_field} AS station_id,
+                    ar.anomaly_type,
+                    {description_field} AS anomaly_description,
+                    {value_field} AS value,
+                    ar.severity,
+                    ar.detected_at
+                FROM anomaly_records ar
+                LEFT JOIN devices d ON ar.device_id = d.id
                 WHERE {' AND '.join(conditions)}
-                ORDER BY detected_at DESC
+                ORDER BY ar.detected_at DESC
                 """
 
                 cursor.execute(query, params)
@@ -616,7 +849,7 @@ class PostgreSQLManager:
                     COUNT(CASE WHEN anomaly_type = 'data_interruption' THEN 1 END) as data_interruption,
                     COUNT(CASE WHEN anomaly_type = 'out_of_range' THEN 1 END) as out_of_range,
                     COUNT(CASE WHEN anomaly_type = 'communication_error' THEN 1 END) as communication_error
-                FROM anomaly_records
+                FROM anomaly_records ar
                 WHERE {' AND '.join(conditions)}
                 """
 
@@ -694,10 +927,16 @@ class PostgreSQLManager:
     def set_cache(self, cache_key: str, cache_data: Dict, cache_type: str,
                   device_id: int = None, group_id: int = None,
                   time_range: str = None, expire_seconds: int = 300):
-        """设置缓存数据"""
+        """设置缓存数据
+
+        为确保缓存入库时不出现JSON序列化问题，统一进行JSON安全转换。
+        """
         try:
             with self.get_cursor() as (cursor, conn):
                 expire_at = datetime.now(timezone.utc) + timedelta(seconds=expire_seconds)
+
+                # 确保缓存数据为可JSON序列化的基础类型
+                safe_data = self._to_json_safe(cache_data)
 
                 query = """
                 INSERT INTO statistics_cache
@@ -710,7 +949,7 @@ class PostgreSQLManager:
                 """
 
                 cursor.execute(query, (
-                    cache_key, Json(cache_data), cache_type,
+                    cache_key, Json(safe_data), cache_type,
                     device_id, group_id, time_range, expire_at
                 ))
 
@@ -743,21 +982,44 @@ class PostgreSQLManager:
             return 0
 
     def get_dashboard_stats(self) -> Dict:
-        """获取仪表板统计数据"""
+        """获取仪表板统计数据
+
+        优先从视图 `statistics_overview` 获取；
+        若视图缺失或查询失败，返回手动计算的统计（已自适应时间列）。
+        """
         try:
             # 尝试从缓存获取
             cache_key = "dashboard_stats"
             cached_data = self.get_cache(cache_key)
             if cached_data:
+                # 兼容旧缓存：补齐 offline_devices 字段
+                if 'offline_devices' not in cached_data:
+                    offline = max(
+                        int(cached_data.get('total_devices', 0)) - int(cached_data.get('online_devices', 0)),
+                        0
+                    )
+                    cached_data['offline_devices'] = offline
                 return cached_data
 
             with self.get_cursor() as (cursor, conn):
+                # 保障视图存在（极端情况下如数据库手动清空）
+                self._ensure_statistics_overview_view(cursor, conn)
                 # 从统计概览视图获取数据
                 cursor.execute("SELECT * FROM statistics_overview LIMIT 1")
                 stats = cursor.fetchone()
 
                 if stats:
                     result = dict(stats)
+                    # 统一结果为可JSON序列化的基础类型（Decimal->float, datetime->isoformat等）
+                    result = self._to_json_safe(result)
+
+                    # 兼容旧视图：若缺失 offline_devices，按 total-online 估算
+                    if 'offline_devices' not in result:
+                        offline = max(
+                            int(result.get('total_devices', 0)) - int(result.get('online_devices', 0)),
+                            0
+                        )
+                        result['offline_devices'] = offline
 
                     # 设置缓存
                     self.set_cache(cache_key, result, 'dashboard', expire_seconds=300)
@@ -771,7 +1033,11 @@ class PostgreSQLManager:
             return self._get_empty_dashboard_stats()
 
     def _calculate_dashboard_stats(self) -> Dict:
-        """手动计算仪表板统计数据"""
+        """手动计算仪表板统计数据
+
+        当 `statistics_overview` 不可用时的回退方案；
+        使用已检测的时间列名进行统计，兼容不同版本的表结构。
+        """
         try:
             with self.get_cursor() as (cursor, conn):
                 result = {}
@@ -790,11 +1056,13 @@ class PostgreSQLManager:
                 result['offline_devices'] = cursor.fetchone()['offline']
 
                 # 数据点统计
-                cursor.execute("""
+                cursor.execute(
+                    f"""
                     SELECT COUNT(*) as count
                     FROM device_data
-                    WHERE created_at > CURRENT_TIMESTAMP - INTERVAL '1 hour'
-                """)
+                    WHERE {self._device_data_time_col} > CURRENT_TIMESTAMP - INTERVAL '1 hour'
+                    """
+                )
                 result['data_points_last_hour'] = cursor.fetchone()['count']
 
                 # 异常统计
@@ -806,20 +1074,58 @@ class PostgreSQLManager:
                 result['anomalies_today'] = cursor.fetchone()['count']
 
                 # 响应时间统计
-                cursor.execute("""
-                    SELECT AVG(response_time) as avg_time
-                    FROM device_data
-                    WHERE created_at > CURRENT_TIMESTAMP - INTERVAL '1 hour'
-                    AND response_time IS NOT NULL
-                """)
+                if self._device_data_has_response_time:
+                    cursor.execute(
+                        f"""
+                        SELECT AVG(response_time) as avg_time
+                        FROM device_data
+                        WHERE {self._device_data_time_col} > CURRENT_TIMESTAMP - INTERVAL '1 hour'
+                        AND response_time IS NOT NULL
+                        """
+                    )
+                else:
+                    cursor.execute(
+                        f"""
+                        SELECT AVG(response_time) as avg_time
+                        FROM collect_logs
+                        WHERE {self._collect_logs_time_col} > CURRENT_TIMESTAMP - INTERVAL '1 hour'
+                        AND success = TRUE
+                        """
+                    )
                 avg_time = cursor.fetchone()['avg_time']
                 result['avg_response_time'] = float(avg_time) if avg_time else 0
 
-                return result
-
+                # 统一为JSON安全类型
+                return self._to_json_safe(result)
         except Exception as e:
             logger.error(f"计算仪表板统计数据失败: {e}")
             return self._get_empty_dashboard_stats()
+
+    def _to_json_safe(self, data: Any) -> Any:
+        """将查询/统计结果转换为可JSON序列化的基础类型
+
+        处理规则：
+        - Decimal -> float
+        - datetime -> ISO字符串
+        - dict/list/tuple -> 递归处理
+        - 其他类型原样返回
+        """
+        try:
+            if isinstance(data, Decimal):
+                return float(data)
+            from datetime import datetime
+            if isinstance(data, datetime):
+                return data.isoformat()
+            if isinstance(data, dict):
+                return {k: self._to_json_safe(v) for k, v in data.items()}
+            if isinstance(data, list):
+                return [self._to_json_safe(v) for v in data]
+            if isinstance(data, tuple):
+                return tuple(self._to_json_safe(v) for v in data)
+            return data
+        except Exception:
+            # 任何异常时直接返回原值，避免因类型转换阻塞流程
+            return data
 
     def _get_empty_dashboard_stats(self) -> Dict:
         """获取空的仪表板统计数据"""
@@ -975,7 +1281,7 @@ class PostgreSQLManager:
                         AVG(ar.confidence_score) as avg_confidence,
                         COUNT(DISTINCT ar.device_id) as affected_devices
                     FROM anomaly_records ar
-                    WHERE ar.detected_at >= NOW() - INTERVAL %s 'minutes'
+                    WHERE ar.detected_at >= NOW() - (%s * INTERVAL '1 minute')
                     {device_filter}
                     GROUP BY ar.anomaly_type
                     ORDER BY count DESC
@@ -990,7 +1296,7 @@ class PostgreSQLManager:
                         COUNT(*) as anomaly_count,
                         COUNT(DISTINCT ar.device_id) as affected_devices
                     FROM anomaly_records ar
-                    WHERE ar.detected_at >= NOW() - INTERVAL %s 'minutes'
+                    WHERE ar.detected_at >= NOW() - (%s * INTERVAL '1 minute')
                     {device_filter}
                     GROUP BY DATE_TRUNC('hour', ar.detected_at)
                     ORDER BY hour_bucket
@@ -1007,7 +1313,7 @@ class PostgreSQLManager:
                         MAX(ar.detected_at) as last_anomaly
                     FROM devices d
                     LEFT JOIN anomaly_records ar ON d.id = ar.device_id
-                        AND ar.detected_at >= NOW() - INTERVAL %s 'minutes'
+                        AND ar.detected_at >= NOW() - (%s * INTERVAL '1 minute')
                     GROUP BY d.id, d.name
                     HAVING COUNT(ar.id) > 0
                     ORDER BY anomaly_count DESC
@@ -1071,7 +1377,7 @@ class PostgreSQLManager:
                         AVG(CASE WHEN cl.success THEN cl.response_time END) as avg_response_time
                     FROM collect_logs cl
                     JOIN devices d ON cl.device_id = d.id
-                    WHERE cl.timestamp >= NOW() - INTERVAL %s 'minutes'
+                    WHERE cl.timestamp >= NOW() - (%s * INTERVAL '1 minute')
                     {group_filter}
                     GROUP BY DATE_TRUNC('hour', cl.timestamp)
                     ORDER BY hour_bucket
@@ -1104,7 +1410,7 @@ class PostgreSQLManager:
                         COUNT(*) as count
                     FROM collect_logs cl
                     JOIN devices d ON cl.device_id = d.id
-                    WHERE cl.timestamp >= NOW() - INTERVAL %s 'minutes'
+                    WHERE cl.timestamp >= NOW() - (%s * INTERVAL '1 minute')
                     AND cl.success = TRUE
                     {group_filter}
                     GROUP BY response_category
@@ -1130,7 +1436,7 @@ class PostgreSQLManager:
                         (COUNT(CASE WHEN cl.success THEN 1 END) * 100.0 / COUNT(cl.id)) as success_rate
                     FROM devices d
                     LEFT JOIN collect_logs cl ON d.id = cl.device_id
-                        AND cl.timestamp >= NOW() - INTERVAL %s 'minutes'
+                        AND cl.timestamp >= NOW() - (%s * INTERVAL '1 minute')
                     WHERE d.is_active = TRUE
                     {group_filter}
                     GROUP BY d.id, d.name
@@ -1177,6 +1483,109 @@ class PostgreSQLManager:
         except Exception as e:
             logger.error(f"获取性能指标失败: {e}")
             return {}
+
+    def get_dashboard_timeseries(self, time_range: str = '24h') -> Dict:
+        """获取仪表板时序统计数据
+
+        返回指定时间范围内的数据点数量与平均响应时间的时间序列，
+        根据已检测的时间列与响应时间来源自适配不同版本表结构。
+        """
+        try:
+            # 生成缓存键并尝试命中
+            cache_key = f"dashboard_timeseries_{time_range}"
+            cached = self.get_cache(cache_key)
+            if cached:
+                return cached
+
+            # 时间范围映射（分钟/小时/天）
+            time_mapping_minutes = {
+                '10m': 10,
+                '30m': 30,
+                '1h': 60,
+                '24h': 1440,
+                '7d': 10080,
+                '30d': 43200,
+            }
+            minutes = time_mapping_minutes.get(time_range, 1440)
+
+            # 分桶策略：≤7d按小时，≥30d按天
+            bucket = 'hour' if minutes <= 10080 else 'day'
+            date_trunc = 'hour' if bucket == 'hour' else 'day'
+
+            with self.get_cursor() as (cursor, conn):
+                # 数据点时序（来自 device_data）
+                cursor.execute(
+                    f"""
+                    SELECT
+                        DATE_TRUNC('{date_trunc}', {self._device_data_time_col}) AS bucket,
+                        COUNT(*) AS data_points
+                    FROM device_data
+                    WHERE {self._device_data_time_col} >= NOW() - (%s * INTERVAL '1 minute')
+                    GROUP BY bucket
+                    ORDER BY bucket
+                    """,
+                    (minutes,)
+                )
+                data_points_series = cursor.fetchall()
+
+                # 响应时间时序（来源自适配）
+                if self._device_data_has_response_time:
+                    cursor.execute(
+                        f"""
+                        SELECT
+                            DATE_TRUNC('{date_trunc}', {self._device_data_time_col}) AS bucket,
+                            AVG(response_time) AS avg_response_time
+                        FROM device_data
+                        WHERE {self._device_data_time_col} >= NOW() - (%s * INTERVAL '1 minute')
+                          AND response_time IS NOT NULL
+                        GROUP BY bucket
+                        ORDER BY bucket
+                        """,
+                        (minutes,)
+                    )
+                else:
+                    cursor.execute(
+                        f"""
+                        SELECT
+                            DATE_TRUNC('{date_trunc}', {self._collect_logs_time_col}) AS bucket,
+                            AVG(response_time) AS avg_response_time
+                        FROM collect_logs
+                        WHERE {self._collect_logs_time_col} >= NOW() - (%s * INTERVAL '1 minute')
+                          AND success = TRUE
+                        GROUP BY bucket
+                        ORDER BY bucket
+                        """,
+                        (minutes,)
+                    )
+                response_time_series = cursor.fetchall()
+
+                # 合并结果并转换为JSON安全类型
+                points_map = {row['bucket']: row['data_points'] for row in data_points_series}
+                resp_map = {row['bucket']: row['avg_response_time'] for row in response_time_series}
+
+                # 统一时间桶列表
+                all_buckets = sorted(set(list(points_map.keys()) + list(resp_map.keys())))
+                series = []
+                for b in all_buckets:
+                    # 将时间桶转换为ISO字符串
+                    ts = b.isoformat() if hasattr(b, 'isoformat') else str(b)
+                    series.append({
+                        'timestamp': ts,
+                        'data_points': int(points_map.get(b, 0) or 0),
+                        'avg_response_time': float(resp_map.get(b, 0.0) or 0.0),
+                    })
+
+                result = {'time_range': time_range, 'series': series, 'bucket': bucket}
+                result = self._to_json_safe(result)
+
+                # 缓存结果，短周期更短缓存
+                expire_seconds = 300 if bucket == 'hour' else 600
+                self.set_cache(cache_key, result, 'dashboard_timeseries', time_range=time_range, expire_seconds=expire_seconds)
+                return result
+
+        except Exception as e:
+            logger.error(f"获取仪表板时序数据失败: {e}")
+            return {'time_range': time_range, 'series': [], 'bucket': 'hour'}
 
     def get_active_devices(self):
         """获取所有活跃设备"""

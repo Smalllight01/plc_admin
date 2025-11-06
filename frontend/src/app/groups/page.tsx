@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/dialog'
 import { useToast } from '@/components/ui/use-toast'
 import { Badge } from '@/components/ui/badge'
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { AuthGuard } from '@/components/auth/auth-guard'
 import { MainLayout } from '@/components/layout/main-layout'
 import { apiService } from '@/services/api'
@@ -108,7 +109,10 @@ export default function GroupsPage() {
 
 
 
-  // 创建分组
+  /**
+   * 创建分组的 Mutation
+   * 成功后刷新列表并关闭创建对话框，并提示成功消息
+   */
   const createMutation = useMutation({
     mutationFn: (data: CreateGroupRequest) => apiService.createGroup(data),
     onSuccess: () => {
@@ -129,7 +133,12 @@ export default function GroupsPage() {
     },
   })
 
-  // 更新分组
+  /**
+   * 更新分组的 Mutation
+   * @param id 分组ID
+   * @param data 分组更新数据
+   * 成功后刷新列表并关闭编辑对话框
+   */
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: UpdateGroupRequest }) =>
       apiService.updateGroup(id, data),
@@ -152,7 +161,10 @@ export default function GroupsPage() {
     },
   })
 
-  // 删除分组
+  /**
+   * 删除分组的 Mutation
+   * 成功后刷新列表并提示成功消息
+   */
   const deleteMutation = useMutation({
     mutationFn: (id: number) => apiService.deleteGroup(id),
     onSuccess: () => {
@@ -183,6 +195,7 @@ export default function GroupsPage() {
 
   /**
    * 处理创建分组
+   * 校验必填字段并触发创建请求
    */
   const handleCreate = () => {
     if (!formData.name.trim()) {
@@ -199,6 +212,7 @@ export default function GroupsPage() {
 
   /**
    * 处理编辑分组
+   * @param group 分组实体，用作编辑表单的初始值
    */
   const handleEdit = (group: Group) => {
     setEditingGroup(group)
@@ -211,6 +225,7 @@ export default function GroupsPage() {
 
   /**
    * 处理更新分组
+   * 校验表单并提交更新请求
    */
   const handleUpdate = () => {
     if (!editingGroup) return
@@ -232,6 +247,7 @@ export default function GroupsPage() {
 
   /**
    * 处理删除分组
+   * @param group 待删除的分组实体
    */
   const handleDelete = (group: Group) => {
     if (confirm(`确定要删除分组 "${group.name}" 吗？此操作不可撤销。`)) {
@@ -241,6 +257,7 @@ export default function GroupsPage() {
 
   /**
    * 处理搜索
+   * @param value 搜索关键字
    */
   const handleSearch = (value: string) => {
     setSearchTerm(value)
@@ -408,23 +425,25 @@ export default function GroupsPage() {
               </div>
             </div>
             {error ? (
-                <div className="text-center py-16">
-                  <div className="p-6 rounded-2xl bg-red-500/20 backdrop-blur ring-1 ring-red-500/30 inline-block mb-6">
-                    <AlertTriangle className="h-16 w-16 text-red-400" />
+                <div className="space-y-4">
+                  <Alert variant="destructive" className="rounded-2xl">
+                    <AlertTriangle className="h-5 w-5" />
+                    <AlertTitle>加载分组列表失败</AlertTitle>
+                    <AlertDescription>
+                      请检查网络连接或稍后重试
+                    </AlertDescription>
+                  </Alert>
+                  <div className="flex justify-center">
+                    <Button
+                      variant="outline"
+                      size="lg"
+                      onClick={() => refetch()}
+                      className="bg-white/10 backdrop-blur border border-white/20 text-white hover:bg-white/20 hover:border-white/30 transition-all duration-200"
+                    >
+                      <RefreshCw className="h-5 w-5 mr-2" />
+                      重试
+                    </Button>
                   </div>
-                  <h3 className="text-xl font-bold text-white mb-3">加载分组列表失败</h3>
-                  <p className="text-base text-white/70 mb-6">
-                    请检查网络连接或稍后重试
-                  </p>
-                  <Button
-                    variant="default"
-                    size="lg"
-                    onClick={() => refetch()}
-                    className="bg-red-500/20 text-red-400 ring-1 ring-red-500/30 hover:bg-red-500/30 hover:ring-red-500/50 transition-all duration-200"
-                  >
-                    <RefreshCw className="h-5 w-5 mr-2" />
-                    重试
-                  </Button>
                 </div>
               ) : isLoading ? (
                 <div className="flex flex-col items-center justify-center py-16">
@@ -460,89 +479,87 @@ export default function GroupsPage() {
                 <>
                   {/* 桌面端表格视图 */}
                   <div className="hidden lg:block">
-                    <div className="overflow-x-auto rounded-xl border border-white/10">
-                      <table className="w-full">
-                        <thead>
-                          <tr className="border-b border-white/10">
-                            <th className="px-6 py-4 text-left text-sm font-semibold text-white/90">分组名称</th>
-                            <th className="px-6 py-4 text-left text-sm font-semibold text-white/90">描述</th>
-                            <th className="px-6 py-4 text-left text-sm font-semibold text-white/90">设备数量</th>
-                            <th className="px-6 py-4 text-left text-sm font-semibold text-white/90">创建时间</th>
-                            <th className="px-6 py-4 text-left text-sm font-semibold text-white/90">更新时间</th>
-                            <th className="px-6 py-4 text-right text-sm font-semibold text-white/90">操作</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-white/5">
-                          {groups.map((group) => (
-                            <tr key={group.id} className="hover:bg-white/5 transition-all duration-200">
-                              <td className="px-6 py-4">
-                                <div className="flex items-center gap-3">
-                                  <div className="p-2.5 rounded-lg bg-emerald-500/20 backdrop-blur ring-1 ring-emerald-500/30 group-hover:scale-110 transition-all duration-300">
-                                    <Folder className="h-5 w-5 text-emerald-400" />
-                                  </div>
-                                  <div>
-                                    <div className="font-semibold text-white group-hover:text-emerald-400 transition-colors duration-300">
-                                      {group.name}
-                                    </div>
+                    <Table>
+                      <TableHeader>
+                        <TableRow className="border-b border-white/10">
+                          <TableHead className="px-6 py-4 text-left text-sm font-semibold text-white/90">分组名称</TableHead>
+                          <TableHead className="px-6 py-4 text-left text-sm font-semibold text-white/90">描述</TableHead>
+                          <TableHead className="px-6 py-4 text-left text-sm font-semibold text-white/90">设备数量</TableHead>
+                          <TableHead className="px-6 py-4 text-left text-sm font-semibold text-white/90">创建时间</TableHead>
+                          <TableHead className="px-6 py-4 text-left text-sm font-semibold text-white/90">更新时间</TableHead>
+                          <TableHead className="px-6 py-4 text-right text-sm font-semibold text-white/90">操作</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody className="divide-y divide-white/5">
+                        {groups.map((group) => (
+                          <TableRow key={group.id} className="hover:bg-white/5 transition-all duration-200">
+                            <TableCell className="px-6 py-4">
+                              <div className="flex items-center gap-3">
+                                <div className="p-2.5 rounded-lg bg-emerald-500/20 backdrop-blur ring-1 ring-emerald-500/30 group-hover:scale-110 transition-all duration-300">
+                                  <Folder className="h-5 w-5 text-emerald-400" />
+                                </div>
+                                <div>
+                                  <div className="font-semibold text-white group-hover:text-emerald-400 transition-colors duration-300">
+                                    {group.name}
                                   </div>
                                 </div>
-                              </td>
-                              <td className="px-6 py-4">
-                                {group.description || (
-                                  <span className="text-sm text-white/50 italic">暂无描述</span>
-                                )}
-                              </td>
-                              <td className="px-6 py-4">
-                                <div className="flex items-center gap-2">
-                                  <div className="p-2 rounded-lg bg-blue-500/20 backdrop-blur ring-1 ring-blue-500/30">
-                                    <HardDrive className="h-4 w-4 text-blue-400" />
-                                  </div>
-                                  <span className="font-semibold text-white">{group.device_count || 0} 个设备</span>
+                              </div>
+                            </TableCell>
+                            <TableCell className="px-6 py-4">
+                              {group.description || (
+                                <span className="text-sm text-white/50 italic">暂无描述</span>
+                              )}
+                            </TableCell>
+                            <TableCell className="px-6 py-4">
+                              <div className="flex items-center gap-2">
+                                <div className="p-2 rounded-lg bg-blue-500/20 backdrop-blur ring-1 ring-blue-500/30">
+                                  <HardDrive className="h-4 w-4 text-blue-400" />
                                 </div>
-                              </td>
-                              <td className="px-6 py-4">
-                                <div className="flex items-center gap-2 text-sm text-white/70">
-                                  <div className="p-1.5 rounded-lg bg-white/10 backdrop-blur ring-1 ring-white/20">
-                                    <Clock className="h-3.5 w-3.5 text-white/60" />
-                                  </div>
-                                  {formatDateTime(group.created_at)}
+                                <span className="font-semibold text-white">{group.device_count || 0} 个设备</span>
+                              </div>
+                            </TableCell>
+                            <TableCell className="px-6 py-4">
+                              <div className="flex items-center gap-2 text-sm text-white/70">
+                                <div className="p-1.5 rounded-lg bg-white/10 backdrop-blur ring-1 ring-white/20">
+                                  <Clock className="h-3.5 w-3.5 text-white/60" />
                                 </div>
-                              </td>
-                              <td className="px-6 py-4">
-                                <div className="flex items-center gap-2 text-sm text-white/70">
-                                  <div className="p-1.5 rounded-lg bg-white/10 backdrop-blur ring-1 ring-white/20">
-                                    <Clock className="h-3.5 w-3.5 text-white/60" />
-                                  </div>
-                                  {formatDateTime(group.updated_at)}
+                                {formatDateTime(group.created_at)}
+                              </div>
+                            </TableCell>
+                            <TableCell className="px-6 py-4">
+                              <div className="flex items-center gap-2 text-sm text-white/70">
+                                <div className="p-1.5 rounded-lg bg-white/10 backdrop-blur ring-1 ring-white/20">
+                                  <Clock className="h-3.5 w-3.5 text-white/60" />
                                 </div>
-                              </td>
-                              <td className="px-6 py-4">
-                                <div className="flex items-center justify-end gap-2">
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => handleEdit(group)}
-                                    disabled={isLoading_}
-                                    className="h-10 w-10 p-0 rounded-lg bg-white/10 backdrop-blur border border-white/20 text-white hover:bg-white/20 hover:border-white/30 transition-all duration-200"
-                                  >
-                                    <Edit className="h-4 w-4" />
-                                  </Button>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => handleDelete(group)}
-                                    disabled={isLoading_}
-                                    className="h-10 w-10 p-0 rounded-lg bg-red-500/20 backdrop-blur border border-red-500/30 text-red-400 hover:bg-red-500/30 hover:border-red-500/50 transition-all duration-200"
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                                {formatDateTime(group.updated_at)}
+                              </div>
+                            </TableCell>
+                            <TableCell className="px-6 py-4">
+                              <div className="flex items-center justify-end gap-2">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleEdit(group)}
+                                  disabled={isLoading_}
+                                  className="h-10 w-10 p-0 rounded-lg bg-white/10 backdrop-blur border border-white/20 text-white hover:bg-white/20 hover:border-white/30 transition-all duration-200"
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleDelete(group)}
+                                  disabled={isLoading_}
+                                  className="h-10 w-10 p-0 rounded-lg bg-red-500/20 backdrop-blur border border-red-500/30 text-red-400 hover:bg-red-500/30 hover:border-red-500/50 transition-all duration-200"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
                   </div>
 
                   {/* 移动端卡片视图 - Novara风格 */}

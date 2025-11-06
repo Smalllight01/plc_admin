@@ -47,6 +47,9 @@ CREATE TABLE IF NOT EXISTS devices (
     is_active BOOLEAN DEFAULT TRUE,
     is_connected BOOLEAN DEFAULT FALSE,
     status VARCHAR(20) DEFAULT 'offline',
+    -- 多站点配置
+    is_multi_station BOOLEAN DEFAULT FALSE,
+    default_station_id INTEGER DEFAULT 1,
     last_collect_time TIMESTAMP WITH TIME ZONE,
     group_id INTEGER NOT NULL REFERENCES groups(id) ON DELETE RESTRICT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,

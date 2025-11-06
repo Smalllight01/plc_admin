@@ -157,7 +157,7 @@ class SiemensProtocolHandler(BaseProtocolHandler):
             logger.error(f"西门子PLC网络通信失败 {self.device.name} ({error_context}): {full_error_msg}")
             # 存储网络错误到PostgreSQL
             try:
-                from database import db_manager
+                from core.database import db_manager
                 db_manager.write_communication_error(
                     device_id=self.device.id,
                     device_name=self.device.name,
@@ -173,7 +173,7 @@ class SiemensProtocolHandler(BaseProtocolHandler):
             logger.warning(f"西门子PLC数据读取失败但PLC在线 {self.device.name} ({error_context}): {full_error_msg}")
             # 存储读取错误到PostgreSQL
             try:
-                from database import db_manager
+                from core.database import db_manager
                 db_manager.write_communication_error(
                     device_id=self.device.id,
                     device_name=self.device.name,
@@ -272,13 +272,13 @@ class SiemensProtocolHandler(BaseProtocolHandler):
             else:
                 self.last_error = connect_result.Message
                 logger.error(f"西门子PLC连接失败 {self.device.name}: {connect_result.Message}")
-                from database import db_manager
+                from core.database import db_manager
                 db_manager.write_communication_error(self.device.id, self.device.name, connect_result.Message)
                 return False
         except Exception as e:
             self.last_error = str(e)
             logger.error(f"西门子PLC连接异常 {self.device.name}: {e}")
-            from database import db_manager
+            from core.database import db_manager
             db_manager.write_communication_error(self.device.id, self.device.name, str(e))
             return False
 

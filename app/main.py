@@ -39,7 +39,7 @@ def create_app(plc_collector=None):
     )
     
     # 配置CORS中间件
-    cors_origins = os.getenv('CORS_ORIGINS', 'http://localhost:3000,http://127.0.0.1:3000').split(',')
+    cors_origins = os.getenv('CORS_ORIGINS', 'http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001').split(',')
     cors_origins.extend([
         "http://zyg.yunziheng.xyz:3000", 
         "https://zyg.yunziheng.xyz:3000"
@@ -48,7 +48,7 @@ def create_app(plc_collector=None):
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cors_origins,
-        allow_origin_regex=r"http://192\.168\.1\.[0-9]+:3000",
+        allow_origin_regex=r"http://192\.168\.1\.[0-9]+:(3000|3001)",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

@@ -77,10 +77,10 @@ export default function LoginPage() {
           {/* 顶部栏 (移动端) */}
           <div className="lg:hidden fixed top-0 left-0 right-0 z-40 glass-surface border-b border-white/10 animate-[fadeInDown_0.6s_ease-out]">
             <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-              <button className="inline-flex items-center gap-2 text-white/90 hover:text-white transition-colors">
+              <Button variant="ghost" className="inline-flex items-center gap-2 text-white/90 hover:text-white transition-colors">
                 <LogIn className="w-6 h-6" />
                 <span className="text-sm font-medium text-white">PLC登录</span>
-              </button>
+              </Button>
               <div className="flex items-center gap-3">
                 <span className="text-sm text-white/80 font-medium tracking-tight">PLC平台</span>
                 <div className="w-8 h-8 rounded-full bg-accent/20 backdrop-blur ring-1 ring-accent/30 flex items-center justify-center">
@@ -139,9 +139,11 @@ export default function LoginPage() {
                               required
                               className="h-12 text-base pr-12"
                             />
-                            <button
+                            <Button
                               type="button"
-                              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-lg hover:bg-white/10 transition-colors"
+                              variant="ghost"
+                              size="sm"
+                              className="absolute right-1 top-1/2 -translate-y-1/2 p-2 rounded-lg hover:bg-white/10 transition-colors"
                               onClick={() => setShowPassword(!showPassword)}
                               disabled={isLoading}
                             >
@@ -150,14 +152,15 @@ export default function LoginPage() {
                               ) : (
                                 <Eye className="h-4 w-4 text-white/60" />
                               )}
-                            </button>
+                            </Button>
                           </div>
                         </div>
                       </div>
 
-                      <button
+                      <Button
                         type="submit"
-                        className="w-full glass-btn-primary font-semibold"
+                        variant="glass-primary"
+                        className="w-full font-semibold"
                         disabled={isLoading}
                       >
                         {isLoading ? (
@@ -171,7 +174,7 @@ export default function LoginPage() {
                             <span>登录</span>
                           </div>
                         )}
-                      </button>
+                      </Button>
                     </form>
 
                     {/* 默认账户提示 */}

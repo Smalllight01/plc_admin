@@ -409,7 +409,13 @@ class PLCCollector:
         logger.info("PLC采集服务已停止")
     
     def _load_devices(self):
-        """加载设备配置（优化版本，改进数据库会话管理）"""
+        """加载设备配置（优化版本，改进数据库会话管理）
+
+        说明：
+        - 在构造简化的 Device 对象时，必须同步传递多站点相关字段
+          `is_multi_station` 与 `default_station_id`，避免地址规范化时
+          将显式 `stationId` 覆盖为默认值。
+        """
         try:
             # 获取最大并发连接数配置
             max_connections = self.current_settings.get('max_concurrent_connections', 100) if self.current_settings else 100
@@ -421,6 +427,7 @@ class PLCCollector:
                 # 在会话内完成所有数据访问，避免会话外访问对象属性
                 device_data = []
                 for device in devices:
+                    # 注意：必须携带多站点相关字段，避免在简化Device对象中丢失，导致stationId被默认值覆盖
                     device_data.append({
                         'id': device.id,
                         'name': device.name,
@@ -430,7 +437,9 @@ class PLCCollector:
                         'port': device.port,
                         'addresses': device.addresses,
                         'group_id': device.group_id,
-                        'byte_order': device.byte_order
+                        'byte_order': device.byte_order,
+                        'is_multi_station': device.is_multi_station,
+                        'default_station_id': device.default_station_id
                     })
 
                 # 按组别和设备ID排序，确保连接的优先级
@@ -447,6 +456,7 @@ class PLCCollector:
 
                 for data in device_data:
                     # 重新创建Device对象，避免会话绑定问题
+                    # 构造简化Device对象时传递多站点字段，确保地址规范化保留显式stationId
                     device_obj = Device(
                         id=data['id'],
                         name=data['name'],
@@ -456,7 +466,9 @@ class PLCCollector:
                         port=data['port'],
                         addresses=data['addresses'],
                         group_id=data['group_id'],
-                        byte_order=data['byte_order']
+                        byte_order=data['byte_order'],
+                        is_multi_station=data.get('is_multi_station', False),
+                        default_station_id=data.get('default_station_id', 1)
                     )
 
                     connection = PLCConnection(device_obj)
@@ -499,7 +511,12 @@ class PLCCollector:
             logger.error(f"加载设备配置失败: {e}")
     
     def _collect_all_devices(self):
-        """采集所有设备数据（优化版本，支持并发采集）"""
+        """采集所有设备数据（优化版本，支持并发采集）
+
+        说明：
+        - 采集前提取设备数据时携带 `is_multi_station` 与 `default_station_id`
+          字段，确保后续地址解析保留每条地址的站号配置。
+        """
         start_time = time.time()
 
         # 使用锁防止并发执行
@@ -522,6 +539,7 @@ class PLCCollector:
                 # 在会话内获取设备数据，避免会话外访问
                 device_data = []
                 for device in devices:
+                    # 携带多站点字段，避免采集时将stationId统一覆盖为默认值
                     device_data.append({
                         'id': device.id,
                         'name': device.name,
@@ -529,7 +547,9 @@ class PLCCollector:
                         'protocol': device.protocol,
                         'ip_address': device.ip_address,
                         'port': device.port,
-                        'addresses': device.addresses
+                        'addresses': device.addresses,
+                        'is_multi_station': device.is_multi_station,
+                        'default_station_id': device.default_station_id
                     })
 
             device_count = len(device_data)
@@ -579,9 +599,15 @@ class PLCCollector:
             self._update_collection_stats(success_count, device_count, execution_time)
 
     def _collect_device_data_async(self, device_data: dict) -> bool:
-        """异步采集单个设备数据"""
+        """异步采集单个设备数据
+
+        说明：
+        - 重新构造 Device 对象时传入多站点字段，避免 `Device.get_address_configs`
+          在多站模式下错误地将 `stationId` 重置为默认值。
+        """
         try:
             # 重新创建简化的Device对象用于采集，包含所有必需字段
+            # 采集阶段也必须传递多站点字段，以便Device.get_address_configs保留每个地址的stationId
             device_obj = Device(
                 id=device_data['id'],
                 name=device_data['name'],
@@ -589,7 +615,9 @@ class PLCCollector:
                 protocol=device_data.get('protocol', ''),
                 ip_address=device_data.get('ip_address', ''),
                 port=device_data.get('port', 502),
-                addresses=device_data['addresses']
+                addresses=device_data['addresses'],
+                is_multi_station=device_data.get('is_multi_station', False),
+                default_station_id=device_data.get('default_station_id', 1)
             )
             self._collect_device_data(device_obj)
             return True

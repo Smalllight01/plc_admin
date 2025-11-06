@@ -458,24 +458,24 @@ export default function DataPage() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b border-white/10">
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/80">数据点名称</th>
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/80">设备</th>
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/80">分组</th>
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/80">地址</th>
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/80">数据类型</th>
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/80">当前值</th>
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/80">质量</th>
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/80">趋势</th>
-                        <th className="text-left px-6 py-4 text-sm font-semibold text-white/80">更新时间</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <Table className="w-full">
+                    <TableHeader>
+                      <TableRow className="border-b border-white/10">
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">数据点名称</TableHead>
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">设备</TableHead>
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">分组</TableHead>
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">地址</TableHead>
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">数据类型</TableHead>
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">当前值</TableHead>
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">质量</TableHead>
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">趋势</TableHead>
+                        <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">更新时间</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {isLoading ? (
-                        <tr>
-                          <td colSpan={9} className="text-center py-16">
+                        <TableRow>
+                          <TableCell colSpan={9} className="text-center py-16">
                             <div className="flex flex-col items-center">
                               <div className="w-16 h-16 rounded-full bg-emerald-500/20 backdrop-blur ring-1 ring-emerald-500/30 flex items-center justify-center mb-4">
                                 <RefreshCw className="h-8 w-8 animate-spin text-emerald-400" />
@@ -483,11 +483,11 @@ export default function DataPage() {
                               <p className="text-white font-medium">正在加载数据点...</p>
                               <p className="text-sm text-white/60 mt-1">请稍候</p>
                             </div>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ) : dataPoints.length === 0 ? (
-                        <tr>
-                          <td colSpan={9} className="text-center py-16">
+                        <TableRow>
+                          <TableCell colSpan={9} className="text-center py-16">
                             <div className="flex flex-col items-center">
                               <div className="w-16 h-16 rounded-full bg-zinc-500/20 backdrop-blur ring-1 ring-zinc-500/30 flex items-center justify-center mb-4">
                                 <Database className="h-8 w-8 text-zinc-400" />
@@ -500,8 +500,8 @@ export default function DataPage() {
                                 }
                               </p>
                             </div>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ) : (
                         dataPoints.map((dataPoint: DataPoint, index: number) => {
                           const dataTypeInfo = getDataTypeInfo(dataPoint.data_type)
@@ -510,72 +510,66 @@ export default function DataPage() {
                           const device = devices.find((d: Device) => d.id === dataPoint.device_id)
 
                           return (
-                            <tr key={dataPoint.id} className={`border-b border-white/5 transition-colors duration-150 ${index % 2 === 0 ? 'bg-white/[0.02]' : 'bg-transparent'} hover:bg-white/[0.05]`}>
-                              <td className="px-6 py-4 font-medium text-white">
+                            <TableRow key={dataPoint.id} className={`border-b border-white/5 transition-colors duration-150 ${index % 2 === 0 ? 'bg-white/[0.02]' : 'bg-transparent'} hover:bg-white/[0.05]`}>
+                              <TableCell className="px-6 py-4 font-medium text-white">
                                 <div className="flex items-center space-x-3">
                                   <div className="w-2 h-2 bg-emerald-500 rounded-full shadow-lg shadow-emerald-500/30"></div>
                                   <span>{dataPoint.name}</span>
                                 </div>
-                              </td>
-                              <td className="px-6 py-4 text-white/80">
+                              </TableCell>
+                              <TableCell className="px-6 py-4 text-white/80">
                                 <div className="flex items-center space-x-2">
                                   <Database className="h-4 w-4 text-emerald-400" />
                                   <span>{getDeviceName(dataPoint.device_id)}</span>
                                 </div>
-                              </td>
-                              <td className="px-6 py-4 text-white/80">
+                              </TableCell>
+                              <TableCell className="px-6 py-4 text-white/80">
                                 <div className="flex items-center space-x-2">
                                   <Target className="h-4 w-4 text-indigo-400" />
                                   <span>{getGroupName(device?.group_id || null)}</span>
                                 </div>
-                              </td>
-                              <td className="px-6 py-4">
+                              </TableCell>
+                              <TableCell className="px-6 py-4">
                                 <span className="font-mono text-sm glass-surface-light px-3 py-1 rounded-xl text-white/80">
                                   {dataPoint.address}
                                 </span>
-                              </td>
-                              <td className="px-6 py-4">
+                              </TableCell>
+                              <TableCell className="px-6 py-4">
                                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${dataTypeInfo.color.replace(/text-\w+-800/, 'text-white').replace(/bg-\w+-100/, 'bg-white/20 backdrop-blur ring-1 ring-white/30')}`}>
                                   {dataTypeInfo.label}
                                 </span>
-                              </td>
-                              <td className="px-6 py-4 font-mono font-semibold text-white">
+                              </TableCell>
+                              <TableCell className="px-6 py-4 font-mono font-semibold text-white">
                                 {formatValue(dataPoint.current_value, dataPoint.data_type)}
-                              </td>
-                              <td className="px-6 py-4">
-                                <div className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium glass-surface-light ${
-                                  qualityInfo.variant === 'destructive' ? 'text-red-400 ring-1 ring-red-500/30' :
-                                  qualityInfo.variant === 'default' ? 'text-emerald-400 ring-1 ring-emerald-500/30' :
-                                  'text-amber-400 ring-1 ring-amber-500/30'
-                                }`}>
+                              </TableCell>
+                              <TableCell className="px-6 py-4">
+                                <Badge variant={qualityInfo.variant} className="inline-flex items-center gap-1">
                                   <qualityInfo.icon className="h-3 w-3" />
-                                  <span>{qualityInfo.label}</span>
-                                </div>
-                              </td>
-                              <td className="px-6 py-4">
+                                  {qualityInfo.label}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="px-6 py-4">
                                 <div className="flex items-center justify-center">
                                   <TrendIcon className="h-4 w-4 text-white/60" />
                                 </div>
-                              </td>
-                              <td className="px-6 py-4">
+                              </TableCell>
+                              <TableCell className="px-6 py-4">
                                 <div className="flex items-center space-x-1 text-sm text-white/60">
                                   <Clock className="h-3 w-3" />
                                   <span>{dataPoint.updated_at ? formatDateTime(dataPoint.updated_at) : '-'}</span>
                                 </div>
-                              </td>
-                            </tr>
+                              </TableCell>
+                            </TableRow>
                           )
                         })
                       )}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               )}
             </div>
           </div>
         </div>
-        </div>
-      </MainLayout>
-    </AuthGuard>
+  
   )
 }

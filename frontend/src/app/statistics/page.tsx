@@ -12,6 +12,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import {
   BarChart,
   Bar,
@@ -461,12 +462,11 @@ export default function StatisticsPage() {
 
   // 当筛选条件变化时重新获取数据
   useEffect(() => {
+    // 始终加载统计、异常与性能概览，保证概览KPI可用
     fetchStatistics()
-    if (analysisMode === 'anomaly') {
-      fetchAnomalies()
-    }
-    if (analysisMode === 'performance' || analysisMode === 'trends') {
-      fetchPerformanceData()
+    fetchAnomalies()
+    fetchPerformanceData()
+    if (analysisMode === 'trends') {
       fetchTrendsData()
     }
   }, [selectedDevice, selectedGroup, timeRange, analysisMode])
@@ -493,17 +493,18 @@ export default function StatisticsPage() {
             <Button
               onClick={exportStatistics}
               disabled={loading || statistics.length === 0}
-              className="glass-btn-secondary"
+              variant="glass-secondary"
             >
               <Download className="w-4 h-4 mr-2" />
               导出数据
             </Button>
             <Button
               onClick={() => {
+                // 刷新时同步统计、异常与性能概览
                 fetchStatistics()
-                if (analysisMode === 'anomaly') fetchAnomalies()
-                if (analysisMode === 'performance' || analysisMode === 'trends') {
-                  fetchPerformanceData()
+                fetchAnomalies()
+                fetchPerformanceData()
+                if (analysisMode === 'trends') {
                   fetchTrendsData()
                 }
               }}
@@ -531,7 +532,7 @@ export default function StatisticsPage() {
             </div>
 
             <Button
-              className="glass-btn-secondary"
+              variant="glass-secondary"
               size="sm"
               onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
             >
@@ -718,7 +719,7 @@ export default function StatisticsPage() {
         </div>
       )}
 
-    {/* 核心指标概览 - Novara风格 */}
+      {/* 核心指标概览 - Novara风格 */}
       <div className="animate-[fadeInUp_0.6s_ease-out_0.7s_both]">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {/* 总数据点 */}
@@ -799,6 +800,46 @@ export default function StatisticsPage() {
               </div>
               <div className="p-2 rounded-xl bg-amber-500/20 backdrop-blur ring-1 ring-amber-500/30">
                 <Target className="w-5 h-5 text-amber-400" />
+              </div>
+            </div>
+          </div>
+
+          {/* 异常总数 */}
+          <div className="glass-card p-4 hover:scale-[1.02] transition-all duration-300">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-white/70 font-medium">异常总数</p>
+                <p className="text-3xl font-bold text-red-400 mt-1">
+                  {anomalyLoading ? (
+                    <div className="h-8 w-16 loading-skeleton"></div>
+                  ) : (
+                    anomalyData?.summary?.total_anomalies || 0
+                  )}
+                </p>
+                <p className="text-xs text-white/50 mt-1">{getTimeRangeText(timeRange)}</p>
+              </div>
+              <div className="p-2 rounded-xl bg-red-500/20 backdrop-blur ring-1 ring-red-500/30">
+                <AlertTriangle className="w-5 h-5 text-red-400" />
+              </div>
+            </div>
+          </div>
+
+          {/* 采集成功率 */}
+          <div className="glass-card p-4 hover:scale-[1.02] transition-all duration-300">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-white/70 font-medium">采集成功率</p>
+                <p className="text-3xl font-bold text-purple-400 mt-1">
+                  {performanceData ? (
+                    (performanceData?.summary?.avg_collection_rate?.toFixed(1) || 0) + '%'
+                  ) : (
+                    <span className="block h-8 w-16 loading-skeleton"></span>
+                  )}
+                </p>
+                <p className="text-xs text-white/50 mt-1">平均成功率</p>
+              </div>
+              <div className="p-2 rounded-xl bg-purple-500/20 backdrop-blur ring-1 ring-purple-500/30">
+                <CheckCircle className="w-5 h-5 text-purple-400" />
               </div>
             </div>
           </div>
@@ -1279,37 +1320,40 @@ export default function StatisticsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse">
-                  <thead>
-                    <tr className="bg-slate-50">
-                      <th className="border border-slate-200 px-4 py-2 text-left text-sm font-medium text-slate-900">设备名称</th>
-                      <th className="border border-slate-200 px-4 py-2 text-left text-sm font-medium text-slate-900">PLC类型</th>
-                      <th className="border border-slate-200 px-4 py-2 text-left text-sm font-medium text-slate-900">数据点数</th>
-                      <th className="border border-slate-200 px-4 py-2 text-left text-sm font-medium text-slate-900">地址数量</th>
-                      <th className="border border-slate-200 px-4 py-2 text-left text-sm font-medium text-slate-900">时间范围</th>
-                      <th className="border border-slate-200 px-4 py-2 text-left text-sm font-medium text-slate-900">状态</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredStatistics.map((stat) => (
-                      <tr key={stat.device_id} className="hover:bg-slate-50">
-                        <td className="border border-slate-200 px-4 py-2 font-medium">{stat.device_name}</td>
-                        <td className="border border-slate-200 px-4 py-2">{stat.plc_type}</td>
-                        <td className="border border-slate-200 px-4 py-2">{stat.statistics?.total_points || 0}</td>
-                        <td className="border border-slate-200 px-4 py-2">{Object.keys(stat.statistics?.addresses || {}).length}</td>
-                        <td className="border border-slate-200 px-4 py-2">{stat.time_range}</td>
-                        <td className="border border-slate-200 px-4 py-2">
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                            (stat.statistics?.total_points || 0) > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
-                          }`}>
-                            {(stat.statistics?.total_points || 0) > 0 ? '有数据' : '无数据'}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="w-full">
+                <Table className="w-full">
+                  <TableHeader>
+                    <TableRow className="border-b border-white/10">
+                      <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">设备名称</TableHead>
+                      <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">PLC类型</TableHead>
+                      <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">数据点数</TableHead>
+                      <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">地址数量</TableHead>
+                      <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">时间范围</TableHead>
+                      <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">状态</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="divide-y divide-white/5">
+                    {filteredStatistics.map((stat) => {
+                      const hasData = (stat.statistics?.total_points || 0) > 0
+                      return (
+                        <TableRow key={stat.device_id} className="hover:bg-white/5 transition-colors duration-200">
+                          <TableCell className="px-6 py-4">
+                            <div className="font-semibold text-white text-sm">{stat.device_name}</div>
+                          </TableCell>
+                          <TableCell className="px-6 py-4 text-sm text-white/80">{stat.plc_type}</TableCell>
+                          <TableCell className="px-6 py-4 text-sm text-white/80">{stat.statistics?.total_points || 0}</TableCell>
+                          <TableCell className="px-6 py-4 text-sm text-white/80">{Object.keys(stat.statistics?.addresses || {}).length}</TableCell>
+                          <TableCell className="px-6 py-4 text-sm text-white/60">{stat.time_range}</TableCell>
+                          <TableCell className="px-6 py-4">
+                            <Badge variant={hasData ? 'glass-success' : 'outline'} className="gap-1.5 px-2.5 py-1.5">
+                              <span className="text-xs font-semibold">{hasData ? '有数据' : '无数据'}</span>
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      )
+                    })}
+                  </TableBody>
+                </Table>
               </div>
             </CardContent>
           </Card>

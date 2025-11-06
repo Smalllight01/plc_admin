@@ -195,17 +195,19 @@ export default function SettingsPage() {
           </div>
 
           {error && (
-            <div className="glass-card rounded-2xl p-6 animate-[fadeInDown_0.6s_ease-out_0.5s_both]">
-              <div className="flex items-center gap-4">
-                <div className="p-2.5 rounded-2xl bg-red-500/20 backdrop-blur ring-1 ring-red-500/30">
-                  <Server className="h-5 w-5 text-red-400" />
+            <Card className="glass-card rounded-2xl animate-[fadeInDown_0.6s_ease-out_0.5s_both]">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-2.5 rounded-2xl bg-red-500/20 backdrop-blur ring-1 ring-red-500/30">
+                    <Server className="h-5 w-5 text-red-400" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-white">加载失败</h3>
+                    <p className="text-sm text-white/70 mt-1">无法加载系统设置，请刷新页面重试</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-white">加载失败</h3>
-                  <p className="text-sm text-white/70 mt-1">无法加载系统设置，请刷新页面重试</p>
-                </div>
-              </div>
-            </div>
+              </CardContent>
+            </Card>
           )}
 
           {/* 设置选项卡 - Novara深色玻璃拟态风格 */}
@@ -236,8 +238,8 @@ export default function SettingsPage() {
 
             {/* 系统基本设置 - Novara深色玻璃拟态风格 */}
             <TabsContent value="system">
-              <div className="glass-card rounded-3xl animate-[fadeInUp_0.6s_ease-out_0.7s_both]">
-                <div className="p-6 lg:p-8 border-b border-white/10">
+              <Card className="glass-card rounded-3xl animate-[fadeInUp_0.6s_ease-out_0.7s_both]">
+                <CardHeader className="p-6 lg:p-8 border-b border-white/10">
                   <div className="flex items-center gap-4">
                     <div className="p-3 rounded-2xl bg-blue-500/20 backdrop-blur ring-1 ring-blue-500/30">
                       <Settings className="h-6 w-6 text-blue-400" />
@@ -249,8 +251,8 @@ export default function SettingsPage() {
                       </p>
                     </div>
                   </div>
-                </div>
-                <div className="p-6 lg:p-8 space-y-8">
+                </CardHeader>
+                <CardContent className="p-6 lg:p-8 space-y-8">
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="space-y-4">
                       <Label htmlFor="system_name" className="text-white font-semibold">系统名称</Label>
@@ -313,14 +315,14 @@ export default function SettingsPage() {
                       </SelectContent>
                     </Select>
                   </div>
-                </div>
-              </div>
+                </CardContent>
+              </Card>
             </TabsContent>
 
             {/* 数据采集设置 - Novara深色玻璃拟态风格 */}
             <TabsContent value="data">
-              <div className="glass-card rounded-3xl animate-[fadeInUp_0.6s_ease-out_0.8s_both]">
-                <div className="p-6 lg:p-8 border-b border-white/10">
+              <Card className="glass-card rounded-3xl animate-[fadeInUp_0.6s_ease-out_0.8s_both]">
+                <CardHeader className="p-6 lg:p-8 border-b border-white/10">
                   <div className="flex items-center gap-4">
                     <div className="p-3 rounded-2xl bg-emerald-500/20 backdrop-blur ring-1 ring-emerald-500/30">
                       <Database className="h-6 w-6 text-emerald-400" />
@@ -332,8 +334,8 @@ export default function SettingsPage() {
                       </p>
                     </div>
                   </div>
-                </div>
-                <div className="p-6 lg:p-8 space-y-8">
+                </CardHeader>
+                <CardContent className="p-6 lg:p-8 space-y-8">
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="space-y-4">
                       <Label htmlFor="plc_collect_interval" className="text-white font-semibold">PLC采集间隔 (秒)</Label>
@@ -415,16 +417,16 @@ export default function SettingsPage() {
                       <p className="text-sm text-white/60">系统最大并发连接数</p>
                     </div>
                   </div>
-                </div>
-              </div>
+                </CardContent>
+              </Card>
             </TabsContent>
 
 
 
             {/* 日志设置 - Novara深色玻璃拟态风格 */}
             <TabsContent value="logs">
-              <div className="glass-card rounded-3xl animate-[fadeInUp_0.6s_ease-out_0.9s_both]">
-                <div className="p-6 lg:p-8 border-b border-white/10">
+              <Card className="glass-card rounded-3xl animate-[fadeInUp_0.6s_ease-out_0.9s_both]">
+                <CardHeader className="p-6 lg:p-8 border-b border-white/10">
                   <div className="flex items-center gap-4">
                     <div className="p-3 rounded-2xl bg-purple-500/20 backdrop-blur ring-1 ring-purple-500/30">
                       <Server className="h-6 w-6 text-purple-400" />
@@ -436,8 +438,8 @@ export default function SettingsPage() {
                       </p>
                     </div>
                   </div>
-                </div>
-                <div className="p-6 lg:p-8 space-y-8">
+                </CardHeader>
+                <CardContent className="p-6 lg:p-8 space-y-8">
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="space-y-4">
                       <Label htmlFor="log_level" className="text-white font-semibold">日志级别</Label>
@@ -476,26 +478,24 @@ export default function SettingsPage() {
                   </div>
 
                   <div className="flex items-center justify-between p-6 rounded-2xl glass-surface-light border border-white/10">
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center h-6 w-11 rounded-full bg-white/20 transition-colors duration-200 peer-checked:bg-accent/20 peer-checked:ring-1 peer-checked:ring-accent/30">
-                        <div className={`h-5 w-5 rounded-full bg-white shadow-lg transform transition-transform duration-200 ${
-                          formData.enable_audit_log ? 'translate-x-6 bg-accent' : 'translate-x-1'
-                        }`}></div>
-                      </div>
-                      <div>
-                        <Label htmlFor="enable_audit_log" className="text-white font-semibold cursor-pointer">启用审计日志</Label>
-                        <p className="text-sm text-white/60 mt-1">记录用户操作和系统变更</p>
-                      </div>
+                    <div>
+                      <Label htmlFor="enable_audit_log" className="text-white font-semibold cursor-pointer">启用审计日志</Label>
+                      <p className="text-sm text-white/60 mt-1">记录用户操作和系统变更</p>
                     </div>
-                    <Switch
-                      id="enable_audit_log"
-                      checked={formData.enable_audit_log}
-                      onCheckedChange={(checked) => handleFieldChange('enable_audit_log', checked)}
-                      disabled={isLoading_}
-                    />
+                    <div className="flex items-center gap-3">
+                      <Switch
+                        id="enable_audit_log"
+                        checked={formData.enable_audit_log}
+                        onCheckedChange={(checked) => handleFieldChange('enable_audit_log', checked)}
+                        disabled={isLoading_}
+                        aria-label="启用审计日志"
+                        className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-input"
+                      />
+                      <span className="text-sm text-white/80">{formData.enable_audit_log ? '已启用' : '已禁用'}</span>
+                    </div>
                   </div>
-                </div>
-              </div>
+                </CardContent>
+              </Card>
             </TabsContent>
           </Tabs>
         </div>
