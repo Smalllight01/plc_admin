@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -373,6 +373,7 @@ function DeviceCard({ device, onClick }: { device: Device; onClick: () => void }
  */
 export default function RealtimePage() {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [searchTerm, setSearchTerm] = useState('')
   const [groupFilter, setGroupFilter] = useState<string>('all')
   const [autoRefresh, setAutoRefresh] = useState(true)
@@ -457,6 +458,9 @@ export default function RealtimePage() {
    * 处理设备卡片点击
    */
   const handleDeviceClick = (device: Device) => {
+    // 导航前使对应设备的实时数据与设备详情缓存失效，避免进入详情页看到旧数据
+    queryClient.invalidateQueries({ queryKey: ['realtime-data', device.id] })
+    queryClient.invalidateQueries({ queryKey: ['device', device.id] })
     router.push(`/realtime/${device.id}`)
   }
 
