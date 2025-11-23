@@ -37,14 +37,14 @@ interface SystemSettings {
   system_description: string
   timezone: string
   language: string
-  
+
   // PLC数据采集设置
   plc_collect_interval: number
   plc_connect_timeout: number
   plc_receive_timeout: number
   data_retention_days: number
   max_concurrent_connections: number
-  
+
   // 日志设置
   log_level: string
   log_retention_days: number
@@ -71,7 +71,7 @@ export default function SettingsPage() {
     log_retention_days: 7,
     enable_audit_log: true,
   })
-  
+
   const { toast } = useToast()
   const queryClient = useQueryClient()
 
@@ -160,344 +160,341 @@ export default function SettingsPage() {
   const isLoading_ = isLoading || updateMutation.isPending
 
   return (
-        <div className="w-full max-w-none p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
-          {/* 页面标题 - Novara风格 */}
-          <div className="animate-[fadeInUp_0.6s_ease-out_0.5s_both]">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h1 className="text-2xl md:text-3xl tracking-tight text-white">系统设置</h1>
-                <p className="text-sm md:text-base text-white/70 font-medium mt-1">配置和管理系统运行参数</p>
+    <div className="w-full max-w-none space-y-6 lg:space-y-8">
+      {/* 页面标题 - Novara风格 */}
+      <div className="animate-[fadeInUp_0.6s_ease-out_0.5s_both]">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl md:text-3xl tracking-tight text-white">系统设置</h1>
+            <p className="text-sm md:text-base text-white/70 font-medium mt-1">配置和管理系统运行参数</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button
+              variant="glass-ghost"
+              onClick={handleRefresh}
+              disabled={isLoading_}
+            >
+              <RefreshCw className={`h-4 w-4 lg:h-5 lg:w-5 mr-2 ${isLoading_ ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">刷新</span>
+              <span className="sm:hidden">刷新</span>
+            </Button>
+            <Button
+              variant="glass-primary"
+              onClick={handleSave}
+              disabled={isLoading_}
+            >
+              <Save className="h-4 w-4 lg:h-5 lg:w-5 mr-2" />
+              <span className="hidden sm:inline">{updateMutation.isPending ? '保存中...' : '保存设置'}</span>
+              <span className="sm:hidden">{updateMutation.isPending ? '保存中' : '保存'}</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {error && (
+        <Card className="glass-card rounded-2xl animate-[fadeInDown_0.6s_ease-out_0.5s_both]">
+          <CardContent className="p-6">
+            <div className="flex items-center gap-4">
+              <div className="p-2.5 rounded-2xl bg-red-500/20 backdrop-blur ring-1 ring-red-500/30">
+                <Server className="h-5 w-5 text-red-400" />
               </div>
-              <div className="flex items-center gap-3">
-                <Button
-                  variant="outline"
-                  //size="lg"
-                  onClick={handleRefresh}
-                  disabled={isLoading_}
-                  className="bg-white/10 backdrop-blur border border-white/20 text-white hover:bg-white/20 hover:border-white/30 transition-all duration-200"
-                >
-                  <RefreshCw className={`h-4 w-4 lg:h-5 lg:w-5 mr-2 ${isLoading_ ? 'animate-spin' : ''}`} />
-                  <span className="hidden sm:inline">刷新</span>
-                  <span className="sm:hidden">刷新</span>
-                </Button>
-                <Button
-                  //size="lg"
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors"
-                  onClick={handleSave}
-                  disabled={isLoading_}
-                >
-                  <Save className="h-4 w-4 lg:h-5 lg:w-5 mr-2" />
-                  <span className="hidden sm:inline">{updateMutation.isPending ? '保存中...' : '保存设置'}</span>
-                  <span className="sm:hidden">{updateMutation.isPending ? '保存中' : '保存'}</span>
-                </Button>
+              <div>
+                <h3 className="text-lg font-semibold text-white">加载失败</h3>
+                <p className="text-sm text-white/70 mt-1">无法加载系统设置，请刷新页面重试</p>
               </div>
             </div>
-          </div>
+          </CardContent>
+        </Card>
+      )}
 
-          {error && (
-            <Card className="glass-card rounded-2xl animate-[fadeInDown_0.6s_ease-out_0.5s_both]">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-4">
-                  <div className="p-2.5 rounded-2xl bg-red-500/20 backdrop-blur ring-1 ring-red-500/30">
-                    <Server className="h-5 w-5 text-red-400" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-white">加载失败</h3>
-                    <p className="text-sm text-white/70 mt-1">无法加载系统设置，请刷新页面重试</p>
-                  </div>
+      {/* 设置选项卡 - Novara深色玻璃拟态风格 */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <TabsList className="grid w-full grid-cols-3 glass-panel rounded-2xl p-2 border border-white/10 animate-[fadeInUp_0.6s_ease-out_0.6s_both]">
+          <TabsTrigger
+            value="system"
+            className="flex items-center gap-2 data-[state=active]:bg-white/10 backdrop-blur ring-1 ring-white/20 data-[state=active]:text-white data-[state=active]:scale-105 transition-all duration-200 text-white/60 hover:text-white"
+          >
+            <Settings className="h-4 w-4" />
+            <span className="font-medium">系统</span>
+          </TabsTrigger>
+          <TabsTrigger
+            value="data"
+            className="flex items-center gap-2 data-[state=active]:bg-white/10 backdrop-blur ring-1 ring-white/20 data-[state=active]:text-white data-[state=active]:scale-105 transition-all duration-200 text-white/60 hover:text-white"
+          >
+            <Database className="h-4 w-4" />
+            <span className="font-medium">数据</span>
+          </TabsTrigger>
+          <TabsTrigger
+            value="logs"
+            className="flex items-center gap-2 data-[state=active]:bg-white/10 backdrop-blur ring-1 ring-white/20 data-[state=active]:text-white data-[state=active]:scale-105 transition-all duration-200 text-white/60 hover:text-white"
+          >
+            <Server className="h-4 w-4" />
+            <span className="font-medium">日志</span>
+          </TabsTrigger>
+        </TabsList>
+
+        {/* 系统基本设置 - Novara深色玻璃拟态风格 */}
+        <TabsContent value="system">
+          <Card className="glass-card rounded-3xl animate-[fadeInUp_0.6s_ease-out_0.7s_both]">
+            <CardHeader className="p-6 lg:p-8 border-b border-white/10">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-2xl bg-blue-500/20 backdrop-blur ring-1 ring-blue-500/30">
+                  <Settings className="h-6 w-6 text-blue-400" />
                 </div>
-              </CardContent>
-            </Card>
-          )}
+                <div className="flex-1">
+                  <h2 className="text-xl lg:text-2xl font-bold text-white">系统基本设置</h2>
+                  <p className="text-sm text-white/60 mt-1">
+                    配置系统的基本信息和显示选项
+                  </p>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6 lg:p-8 space-y-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div className="space-y-4">
+                  <Label htmlFor="system_name" className="text-white font-semibold">系统名称</Label>
+                  <Input
+                    id="system_name"
+                    value={formData.system_name}
+                    onChange={(e) => handleFieldChange('system_name', e.target.value)}
+                    placeholder="请输入系统名称"
+                    disabled={isLoading_}
+                    className="h-12 text-white placeholder:text-white/50"
+                  />
+                </div>
 
-          {/* 设置选项卡 - Novara深色玻璃拟态风格 */}
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className="grid w-full grid-cols-3 glass-surface rounded-2xl p-2 border border-white/10 animate-[fadeInUp_0.6s_ease-out_0.6s_both]">
-              <TabsTrigger
-                value="system"
-                className="flex items-center gap-2 data-[state=active]:bg-accent/20 backdrop-blur ring-1 ring-accent/30 data-[state=active]:text-accent data-[state=active]:scale-105 transition-all duration-200 text-white/80 hover:text-white"
-              >
-                <Settings className="h-4 w-4" />
-                <span className="font-medium">系统</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="data"
-                className="flex items-center gap-2 data-[state=active]:bg-accent/20 backdrop-blur ring-1 ring-accent/30 data-[state=active]:text-accent data-[state=active]:scale-105 transition-all duration-200 text-white/80 hover:text-white"
-              >
-                <Database className="h-4 w-4" />
-                <span className="font-medium">数据</span>
-              </TabsTrigger>
-              <TabsTrigger
-                value="logs"
-                className="flex items-center gap-2 data-[state=active]:bg-accent/20 backdrop-blur ring-1 ring-accent/30 data-[state=active]:text-accent data-[state=active]:scale-105 transition-all duration-200 text-white/80 hover:text-white"
-              >
-                <Server className="h-4 w-4" />
-                <span className="font-medium">日志</span>
-              </TabsTrigger>
-            </TabsList>
+                <div className="space-y-4">
+                  <Label htmlFor="timezone" className="text-white font-semibold">时区</Label>
+                  <Select
+                    value={formData.timezone}
+                    onValueChange={(value) => handleFieldChange('timezone', value)}
+                    disabled={isLoading_}
+                  >
+                    <SelectTrigger className="h-12 glass border border-white/10 text-white">
+                      <SelectValue placeholder="选择时区" />
+                    </SelectTrigger>
+                    <SelectContent className="glass-panel border border-white/10">
+                      <SelectItem value="Asia/Shanghai" className="text-white focus:bg-white/10 focus:text-white">中国标准时间 (UTC+8)</SelectItem>
+                      <SelectItem value="UTC" className="text-white focus:bg-white/10 focus:text-white">协调世界时 (UTC)</SelectItem>
+                      <SelectItem value="America/New_York" className="text-white focus:bg-white/10 focus:text-white">美国东部时间 (UTC-5)</SelectItem>
+                      <SelectItem value="Europe/London" className="text-white focus:bg-white/10 focus:text-white">英国时间 (UTC+0)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
 
-            {/* 系统基本设置 - Novara深色玻璃拟态风格 */}
-            <TabsContent value="system">
-              <Card className="glass-card rounded-3xl animate-[fadeInUp_0.6s_ease-out_0.7s_both]">
-                <CardHeader className="p-6 lg:p-8 border-b border-white/10">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 rounded-2xl bg-blue-500/20 backdrop-blur ring-1 ring-blue-500/30">
-                      <Settings className="h-6 w-6 text-blue-400" />
-                    </div>
-                    <div className="flex-1">
-                      <h2 className="text-xl lg:text-2xl font-bold text-white">系统基本设置</h2>
-                      <p className="text-sm text-white/60 mt-1">
-                        配置系统的基本信息和显示选项
-                      </p>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-6 lg:p-8 space-y-8">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <div className="space-y-4">
-                      <Label htmlFor="system_name" className="text-white font-semibold">系统名称</Label>
-                      <Input
-                        id="system_name"
-                        value={formData.system_name}
-                        onChange={(e) => handleFieldChange('system_name', e.target.value)}
-                        placeholder="请输入系统名称"
-                        disabled={isLoading_}
-                        className="h-12 text-white placeholder:text-white/50"
-                      />
-                    </div>
+              <div className="space-y-4">
+                <Label htmlFor="system_description" className="text-white font-semibold">系统描述</Label>
+                <Textarea
+                  id="system_description"
+                  value={formData.system_description}
+                  onChange={(e) => handleFieldChange('system_description', e.target.value)}
+                  placeholder="请输入系统描述"
+                  rows={4}
+                  disabled={isLoading_}
+                  className="text-white placeholder:text-white/50 glass border border-white/10"
+                />
+              </div>
 
-                    <div className="space-y-4">
-                      <Label htmlFor="timezone" className="text-white font-semibold">时区</Label>
-                      <Select
-                        value={formData.timezone}
-                        onValueChange={(value) => handleFieldChange('timezone', value)}
-                        disabled={isLoading_}
-                      >
-                        <SelectTrigger className="h-12 glass-surface-light border border-white/10 text-white">
-                          <SelectValue placeholder="选择时区" />
-                        </SelectTrigger>
-                        <SelectContent className="glass-surface border border-white/10">
-                          <SelectItem value="Asia/Shanghai" className="text-white">中国标准时间 (UTC+8)</SelectItem>
-                          <SelectItem value="UTC" className="text-white">协调世界时 (UTC)</SelectItem>
-                          <SelectItem value="America/New_York" className="text-white">美国东部时间 (UTC-5)</SelectItem>
-                          <SelectItem value="Europe/London" className="text-white">英国时间 (UTC+0)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
+              <div className="space-y-4">
+                <Label htmlFor="language" className="text-white font-semibold">界面语言</Label>
+                <Select
+                  value={formData.language}
+                  onValueChange={(value) => handleFieldChange('language', value)}
+                  disabled={isLoading_}
+                >
+                  <SelectTrigger className="h-12 glass border border-white/10 text-white lg:w-64">
+                    <SelectValue placeholder="选择语言" />
+                  </SelectTrigger>
+                  <SelectContent className="glass-panel border border-white/10">
+                    <SelectItem value="zh-CN" className="text-white focus:bg-white/10 focus:text-white">简体中文</SelectItem>
+                    <SelectItem value="en-US" className="text-white focus:bg-white/10 focus:text-white">English</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-                  <div className="space-y-4">
-                    <Label htmlFor="system_description" className="text-white font-semibold">系统描述</Label>
-                    <Textarea
-                      id="system_description"
-                      value={formData.system_description}
-                      onChange={(e) => handleFieldChange('system_description', e.target.value)}
-                      placeholder="请输入系统描述"
-                      rows={4}
-                      disabled={isLoading_}
-                      className="text-white placeholder:text-white/50 glass-surface-light border border-white/10"
-                    />
-                  </div>
+        {/* 数据采集设置 - Novara深色玻璃拟态风格 */}
+        <TabsContent value="data">
+          <Card className="glass-card rounded-3xl animate-[fadeInUp_0.6s_ease-out_0.8s_both]">
+            <CardHeader className="p-6 lg:p-8 border-b border-white/10">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-2xl bg-emerald-500/20 backdrop-blur ring-1 ring-emerald-500/30">
+                  <Database className="h-6 w-6 text-emerald-400" />
+                </div>
+                <div className="flex-1">
+                  <h2 className="text-xl lg:text-2xl font-bold text-white">数据采集设置</h2>
+                  <p className="text-sm text-white/60 mt-1">
+                    配置数据采集频率、存储和连接参数
+                  </p>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6 lg:p-8 space-y-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div className="space-y-4">
+                  <Label htmlFor="plc_collect_interval" className="text-white font-semibold">PLC采集间隔 (秒)</Label>
+                  <Input
+                    id="plc_collect_interval"
+                    type="number"
+                    value={formData.plc_collect_interval}
+                    onChange={(e) => handleFieldChange('plc_collect_interval', parseInt(e.target.value) || 5)}
+                    placeholder="5"
+                    min="1"
+                    max="60"
+                    disabled={isLoading_}
+                    className="h-12 text-white placeholder:text-white/50"
+                  />
+                  <p className="text-sm text-white/60">建议值：1-60秒</p>
+                </div>
 
-                  <div className="space-y-4">
-                    <Label htmlFor="language" className="text-white font-semibold">界面语言</Label>
-                    <Select
-                      value={formData.language}
-                      onValueChange={(value) => handleFieldChange('language', value)}
-                      disabled={isLoading_}
-                    >
-                      <SelectTrigger className="h-12 glass-surface-light border border-white/10 text-white lg:w-64">
-                        <SelectValue placeholder="选择语言" />
-                      </SelectTrigger>
-                      <SelectContent className="glass-surface border border-white/10">
-                        <SelectItem value="zh-CN" className="text-white">简体中文</SelectItem>
-                        <SelectItem value="en-US" className="text-white">English</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
+                <div className="space-y-4">
+                  <Label htmlFor="plc_connect_timeout" className="text-white font-semibold">PLC连接超时 (毫秒)</Label>
+                  <Input
+                    id="plc_connect_timeout"
+                    type="number"
+                    value={formData.plc_connect_timeout}
+                    onChange={(e) => handleFieldChange('plc_connect_timeout', parseInt(e.target.value) || 5000)}
+                    placeholder="5000"
+                    min="1000"
+                    max="30000"
+                    disabled={isLoading_}
+                    className="h-12 text-white placeholder:text-white/50"
+                  />
+                  <p className="text-sm text-white/60">PLC设备连接超时时间</p>
+                </div>
 
-            {/* 数据采集设置 - Novara深色玻璃拟态风格 */}
-            <TabsContent value="data">
-              <Card className="glass-card rounded-3xl animate-[fadeInUp_0.6s_ease-out_0.8s_both]">
-                <CardHeader className="p-6 lg:p-8 border-b border-white/10">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 rounded-2xl bg-emerald-500/20 backdrop-blur ring-1 ring-emerald-500/30">
-                      <Database className="h-6 w-6 text-emerald-400" />
-                    </div>
-                    <div className="flex-1">
-                      <h2 className="text-xl lg:text-2xl font-bold text-white">数据采集设置</h2>
-                      <p className="text-sm text-white/60 mt-1">
-                        配置数据采集频率、存储和连接参数
-                      </p>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-6 lg:p-8 space-y-8">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <div className="space-y-4">
-                      <Label htmlFor="plc_collect_interval" className="text-white font-semibold">PLC采集间隔 (秒)</Label>
-                      <Input
-                        id="plc_collect_interval"
-                        type="number"
-                        value={formData.plc_collect_interval}
-                        onChange={(e) => handleFieldChange('plc_collect_interval', parseInt(e.target.value) || 5)}
-                        placeholder="5"
-                        min="1"
-                        max="60"
-                        disabled={isLoading_}
-                        className="h-12 text-white placeholder:text-white/50"
-                      />
-                      <p className="text-sm text-white/60">建议值：1-60秒</p>
-                    </div>
+                <div className="space-y-4">
+                  <Label htmlFor="plc_receive_timeout" className="text-white font-semibold">PLC接收超时 (毫秒)</Label>
+                  <Input
+                    id="plc_receive_timeout"
+                    type="number"
+                    value={formData.plc_receive_timeout}
+                    onChange={(e) => handleFieldChange('plc_receive_timeout', parseInt(e.target.value) || 10000)}
+                    placeholder="10000"
+                    min="1000"
+                    max="60000"
+                    disabled={isLoading_}
+                    className="h-12 text-white placeholder:text-white/50"
+                  />
+                  <p className="text-sm text-white/60">PLC数据接收超时时间</p>
+                </div>
 
-                    <div className="space-y-4">
-                      <Label htmlFor="plc_connect_timeout" className="text-white font-semibold">PLC连接超时 (毫秒)</Label>
-                      <Input
-                        id="plc_connect_timeout"
-                        type="number"
-                        value={formData.plc_connect_timeout}
-                        onChange={(e) => handleFieldChange('plc_connect_timeout', parseInt(e.target.value) || 5000)}
-                        placeholder="5000"
-                        min="1000"
-                        max="30000"
-                        disabled={isLoading_}
-                        className="h-12 text-white placeholder:text-white/50"
-                      />
-                      <p className="text-sm text-white/60">PLC设备连接超时时间</p>
-                    </div>
+                <div className="space-y-4">
+                  <Label htmlFor="data_retention_days" className="text-white font-semibold">数据保留天数</Label>
+                  <Input
+                    id="data_retention_days"
+                    type="number"
+                    value={formData.data_retention_days}
+                    onChange={(e) => handleFieldChange('data_retention_days', parseInt(e.target.value) || 30)}
+                    placeholder="30"
+                    min="1"
+                    max="365"
+                    disabled={isLoading_}
+                    className="h-12 text-white placeholder:text-white/50"
+                  />
+                  <p className="text-sm text-white/60">超过此天数的历史数据将被自动清理</p>
+                </div>
 
-                    <div className="space-y-4">
-                      <Label htmlFor="plc_receive_timeout" className="text-white font-semibold">PLC接收超时 (毫秒)</Label>
-                      <Input
-                        id="plc_receive_timeout"
-                        type="number"
-                        value={formData.plc_receive_timeout}
-                        onChange={(e) => handleFieldChange('plc_receive_timeout', parseInt(e.target.value) || 10000)}
-                        placeholder="10000"
-                        min="1000"
-                        max="60000"
-                        disabled={isLoading_}
-                        className="h-12 text-white placeholder:text-white/50"
-                      />
-                      <p className="text-sm text-white/60">PLC数据接收超时时间</p>
-                    </div>
-
-                    <div className="space-y-4">
-                      <Label htmlFor="data_retention_days" className="text-white font-semibold">数据保留天数</Label>
-                      <Input
-                        id="data_retention_days"
-                        type="number"
-                        value={formData.data_retention_days}
-                        onChange={(e) => handleFieldChange('data_retention_days', parseInt(e.target.value) || 30)}
-                        placeholder="30"
-                        min="1"
-                        max="365"
-                        disabled={isLoading_}
-                        className="h-12 text-white placeholder:text-white/50"
-                      />
-                      <p className="text-sm text-white/60">超过此天数的历史数据将被自动清理</p>
-                    </div>
-
-                    <div className="space-y-4">
-                      <Label htmlFor="max_concurrent_connections" className="text-white font-semibold">最大并发连接数</Label>
-                      <Input
-                        id="max_concurrent_connections"
-                        type="number"
-                        value={formData.max_concurrent_connections}
-                        onChange={(e) => handleFieldChange('max_concurrent_connections', parseInt(e.target.value) || 100)}
-                        placeholder="100"
-                        min="1"
-                        max="1000"
-                        disabled={isLoading_}
-                        className="h-12 text-white placeholder:text-white/50"
-                      />
-                      <p className="text-sm text-white/60">系统最大并发连接数</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
+                <div className="space-y-4">
+                  <Label htmlFor="max_concurrent_connections" className="text-white font-semibold">最大并发连接数</Label>
+                  <Input
+                    id="max_concurrent_connections"
+                    type="number"
+                    value={formData.max_concurrent_connections}
+                    onChange={(e) => handleFieldChange('max_concurrent_connections', parseInt(e.target.value) || 100)}
+                    placeholder="100"
+                    min="1"
+                    max="1000"
+                    disabled={isLoading_}
+                    className="h-12 text-white placeholder:text-white/50"
+                  />
+                  <p className="text-sm text-white/60">系统最大并发连接数</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
 
 
-            {/* 日志设置 - Novara深色玻璃拟态风格 */}
-            <TabsContent value="logs">
-              <Card className="glass-card rounded-3xl animate-[fadeInUp_0.6s_ease-out_0.9s_both]">
-                <CardHeader className="p-6 lg:p-8 border-b border-white/10">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 rounded-2xl bg-purple-500/20 backdrop-blur ring-1 ring-purple-500/30">
-                      <Server className="h-6 w-6 text-purple-400" />
-                    </div>
-                    <div className="flex-1">
-                      <h2 className="text-xl lg:text-2xl font-bold text-white">日志设置</h2>
-                      <p className="text-sm text-white/60 mt-1">
-                        配置系统日志级别和保留策略
-                      </p>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-6 lg:p-8 space-y-8">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <div className="space-y-4">
-                      <Label htmlFor="log_level" className="text-white font-semibold">日志级别</Label>
-                      <Select
-                        value={formData.log_level}
-                        onValueChange={(value) => handleFieldChange('log_level', value)}
-                        disabled={isLoading_}
-                      >
-                        <SelectTrigger className="h-12 glass-surface-light border border-white/10 text-white">
-                          <SelectValue placeholder="选择日志级别" />
-                        </SelectTrigger>
-                        <SelectContent className="glass-surface border border-white/10">
-                          <SelectItem value="DEBUG" className="text-white">DEBUG - 调试信息</SelectItem>
-                          <SelectItem value="INFO" className="text-white">INFO - 一般信息</SelectItem>
-                          <SelectItem value="WARNING" className="text-white">WARNING - 警告信息</SelectItem>
-                          <SelectItem value="ERROR" className="text-white">ERROR - 错误信息</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+        {/* 日志设置 - Novara深色玻璃拟态风格 */}
+        <TabsContent value="logs">
+          <Card className="glass-card rounded-3xl animate-[fadeInUp_0.6s_ease-out_0.9s_both]">
+            <CardHeader className="p-6 lg:p-8 border-b border-white/10">
+              <div className="flex items-center gap-4">
+                <div className="p-3 rounded-2xl bg-purple-500/20 backdrop-blur ring-1 ring-purple-500/30">
+                  <Server className="h-6 w-6 text-purple-400" />
+                </div>
+                <div className="flex-1">
+                  <h2 className="text-xl lg:text-2xl font-bold text-white">日志设置</h2>
+                  <p className="text-sm text-white/60 mt-1">
+                    配置系统日志级别和保留策略
+                  </p>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-6 lg:p-8 space-y-8">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div className="space-y-4">
+                  <Label htmlFor="log_level" className="text-white font-semibold">日志级别</Label>
+                  <Select
+                    value={formData.log_level}
+                    onValueChange={(value) => handleFieldChange('log_level', value)}
+                    disabled={isLoading_}
+                  >
+                    <SelectTrigger className="h-12 glass border border-white/10 text-white">
+                      <SelectValue placeholder="选择日志级别" />
+                    </SelectTrigger>
+                    <SelectContent className="glass-panel border border-white/10">
+                      <SelectItem value="DEBUG" className="text-white focus:bg-white/10 focus:text-white">DEBUG - 调试信息</SelectItem>
+                      <SelectItem value="INFO" className="text-white focus:bg-white/10 focus:text-white">INFO - 一般信息</SelectItem>
+                      <SelectItem value="WARNING" className="text-white focus:bg-white/10 focus:text-white">WARNING - 警告信息</SelectItem>
+                      <SelectItem value="ERROR" className="text-white focus:bg-white/10 focus:text-white">ERROR - 错误信息</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-                    <div className="space-y-4">
-                      <Label htmlFor="log_retention_days" className="text-white font-semibold">日志保留天数</Label>
-                      <Input
-                        id="log_retention_days"
-                        type="number"
-                        value={formData.log_retention_days}
-                        onChange={(e) => handleFieldChange('log_retention_days', parseInt(e.target.value) || 7)}
-                        placeholder="7"
-                        min="1"
-                        max="90"
-                        disabled={isLoading_}
-                        className="h-12 text-white placeholder:text-white/50"
-                      />
-                      <p className="text-sm text-white/60">超过此天数的日志将被自动清理</p>
-                    </div>
-                  </div>
+                <div className="space-y-4">
+                  <Label htmlFor="log_retention_days" className="text-white font-semibold">日志保留天数</Label>
+                  <Input
+                    id="log_retention_days"
+                    type="number"
+                    value={formData.log_retention_days}
+                    onChange={(e) => handleFieldChange('log_retention_days', parseInt(e.target.value) || 7)}
+                    placeholder="7"
+                    min="1"
+                    max="90"
+                    disabled={isLoading_}
+                    className="h-12 text-white placeholder:text-white/50"
+                  />
+                  <p className="text-sm text-white/60">超过此天数的日志将被自动清理</p>
+                </div>
+              </div>
 
-                  <div className="flex items-center justify-between p-6 rounded-2xl glass-surface-light border border-white/10">
-                    <div>
-                      <Label htmlFor="enable_audit_log" className="text-white font-semibold cursor-pointer">启用审计日志</Label>
-                      <p className="text-sm text-white/60 mt-1">记录用户操作和系统变更</p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Switch
-                        id="enable_audit_log"
-                        checked={formData.enable_audit_log}
-                        onCheckedChange={(checked) => handleFieldChange('enable_audit_log', checked)}
-                        disabled={isLoading_}
-                        aria-label="启用审计日志"
-                        className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-input"
-                      />
-                      <span className="text-sm text-white/80">{formData.enable_audit_log ? '已启用' : '已禁用'}</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
-        </div>
+              <div className="flex items-center justify-between p-6 rounded-2xl glass border border-white/10">
+                <div>
+                  <Label htmlFor="enable_audit_log" className="text-white font-semibold cursor-pointer">启用审计日志</Label>
+                  <p className="text-sm text-white/60 mt-1">记录用户操作和系统变更</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Switch
+                    id="enable_audit_log"
+                    checked={formData.enable_audit_log}
+                    onCheckedChange={(checked) => handleFieldChange('enable_audit_log', checked)}
+                    disabled={isLoading_}
+                    aria-label="启用审计日志"
+                    className="data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-input"
+                  />
+                  <span className="text-sm text-white/80">{formData.enable_audit_log ? '已启用' : '已禁用'}</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
   )
 }

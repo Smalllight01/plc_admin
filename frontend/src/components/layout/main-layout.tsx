@@ -68,10 +68,10 @@ export function MainLayout({ children }: MainLayoutProps) {
   }
 
   return (
-    <div className="h-screen flex overflow-hidden bg-zinc-900">
+    <div className="h-screen flex overflow-hidden bg-transparent">
       {/* 路由切换加载指示器 */}
       <RouteLoading />
-      
+
       {/* 移动端遮罩层 - Novara风格 */}
       {isMobile && mobileMenuOpen && (
         <div
@@ -99,13 +99,13 @@ export function MainLayout({ children }: MainLayoutProps) {
       </div>
 
       {/* 主内容区域 */}
-      <div className="flex-1 flex flex-col overflow-hidden bg-zinc-900">
-        {/* 顶部导航栏 - 使用深色背景 */}
-        <div className="bg-zinc-900 border-b border-white/10 animate-[fadeInDown_0.6s_ease-out_0.3s_both]">
+      <div className="flex-1 flex flex-col overflow-hidden bg-transparent">
+        {/* 顶部导航栏 - 使用透明背景 */}
+        <div className="border-b border-white/10 animate-[fadeInDown_0.6s_ease-out_0.3s_both]">
           <Header onMenuClick={toggleSidebar} />
         </div>
 
-        {/* 主内容 - 深色背景，不使用玻璃拟态 */}
+        {/* 主内容 */}
         <main className="flex-1 overflow-auto custom-scrollbar">
           <div className="px-4 md:px-6 lg:px-8 py-6 lg:py-8 min-h-full animate-[fadeInUp_0.6s_ease-out_0.2s_both]">
             {children}

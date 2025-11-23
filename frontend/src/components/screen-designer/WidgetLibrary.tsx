@@ -1,35 +1,54 @@
 "use client"
 import { Button } from "@/components/ui/button"
-import { useDesignerStore, Widget } from "@/stores/screen-designer"
+import { useDraggable } from "@dnd-kit/core"
+import { WidgetType } from "@/stores/screen-designer"
+import { cn } from "@/lib/utils"
+import { Type, BarChart3, Gauge, Image as ImageIcon, Hash, Activity, ToggleLeft } from "lucide-react"
 
 /**
  * 组件库：提供快速添加基础组件到画布
  */
 export default function WidgetLibrary() {
-  const { addWidget } = useDesignerStore()
+  return (
+    <div className="space-y-4 p-4">
+      <div className="space-y-1">
+        <h3 className="text-sm font-medium text-muted-foreground px-1">基础组件</h3>
+        <div className="grid grid-cols-2 gap-2">
+          <DraggableItem type="value" label="数值卡" icon={<Hash className="w-4 h-4" />} />
+          <DraggableItem type="text" label="文本" icon={<Type className="w-4 h-4" />} />
+          <DraggableItem type="chart" label="图表" icon={<BarChart3 className="w-4 h-4" />} />
+          <DraggableItem type="gauge" label="仪表" icon={<Gauge className="w-4 h-4" />} />
+          <DraggableItem type="image" label="图片" icon={<ImageIcon className="w-4 h-4" />} />
+          <DraggableItem type="status" label="状态灯" icon={<Activity className="w-4 h-4" />} />
+          <DraggableItem type="switch" label="开关" icon={<ToggleLeft className="w-4 h-4" />} />
+        </div>
+      </div>
+    </div>
+  )
+}
 
-  const add = (type: Widget["type"]) => {
-    const id = `w_${Date.now()}_${Math.floor(Math.random() * 1000)}`
-    const base: Widget = {
-      id,
-      type,
-      position: { x: 40, y: 40, w: type === "text" ? 200 : 240, h: type === "text" ? 60 : 120 },
-      style: { background: type === "text" ? "transparent" : "#0B1220" },
-      text: type === "value" ? "123.45" : type === "text" ? "示例文本" : undefined,
-    }
-    addWidget(base)
-  }
+function DraggableItem({ type, label, icon }: { type: WidgetType; label: string; icon: React.ReactNode }) {
+  const { attributes, listeners, setNodeRef, transform } = useDraggable({
+    id: `lib_${type}`,
+    data: { type, isNew: true },
+  })
+
+  const style = transform ? {
+    transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
+  } : undefined
 
   return (
-    <div className="space-y-2 p-2">
-      <p className="text-sm text-muted-foreground">组件库</p>
-      <div className="grid grid-cols-2 gap-2">
-        <Button variant="secondary" onClick={() => add("value")}>数值卡</Button>
-        <Button variant="secondary" onClick={() => add("text")}>文本</Button>
-        <Button variant="outline" onClick={() => add("chart")}>图表</Button>
-        <Button variant="outline" onClick={() => add("gauge")}>仪表</Button>
-        <Button variant="outline" onClick={() => add("image")}>图片</Button>
-      </div>
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...listeners}
+      {...attributes}
+      className={cn(
+        "flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-white/10 bg-white/5 p-4 hover:bg-white/10 cursor-grab active:cursor-grabbing transition-colors",
+      )}
+    >
+      {icon}
+      <span className="text-xs">{label}</span>
     </div>
   )
 }

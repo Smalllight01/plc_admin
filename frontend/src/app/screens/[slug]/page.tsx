@@ -29,22 +29,22 @@ export default function Page() {
 
   if (!ready) {
     return (
-      <main className="flex h-[calc(100vh-56px)] w-full items-center justify-center bg-black/90">
-        <div className="text-sm text-muted-foreground">加载中…</div>
+      <main className="flex h-[calc(100vh-56px)] w-full items-center justify-center glass-panel">
+        <div className="text-sm text-white/70">加载中…</div>
       </main>
     )
   }
 
   if (!screen) {
     return (
-      <main className="flex h-[calc(100vh-56px)] w-full items-center justify-center bg-black/90">
-        <div className="text-sm text-muted-foreground">未找到该大屏，请先在设计器中保存草稿</div>
+      <main className="flex h-[calc(100vh-56px)] w-full items-center justify-center glass-panel">
+        <div className="text-sm text-white/70">未找到该大屏，请先在设计器中保存草稿</div>
       </main>
     )
   }
 
   return (
-    <main className="h-[calc(100vh-56px)] w-full overflow-auto bg-black/90 p-2">
+    <main className="h-[calc(100vh-56px)] w-full overflow-auto glass-panel p-2">
       <div className="relative mx-auto min-h-[600px] min-w-[800px]">
         {screen.widgets.map((w) => (
           <div

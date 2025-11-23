@@ -472,7 +472,7 @@ export default function StatisticsPage() {
   }, [selectedDevice, selectedGroup, timeRange, analysisMode])
 
   return (
-        <div className="w-full max-w-none space-y-6 lg:space-y-8">
+    <div className="w-full max-w-none space-y-6 lg:space-y-8">
       {/* 页面标题 - Novara风格 */}
       <div className="animate-[fadeInUp_0.6s_ease-out_0.5s_both]">
         <div className="flex items-center justify-between gap-4">
@@ -545,155 +545,155 @@ export default function StatisticsPage() {
             {/* 时间范围选择 */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-white/80">时间范围</label>
-                <Select value={timeRange} onValueChange={(value: any) => setTimeRange(value)}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="10m">最近10分钟</SelectItem>
-                    <SelectItem value="30m">最近30分钟</SelectItem>
-                    <SelectItem value="1h">最近1小时</SelectItem>
-                    <SelectItem value="24h">最近24小时</SelectItem>
-                    <SelectItem value="7d">最近7天</SelectItem>
-                    <SelectItem value="30d">最近30天</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* 分组选择 */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-white/80">设备分组</label>
-                <Select value={selectedGroup} onValueChange={setSelectedGroup}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">全部分组</SelectItem>
-                    {groups.map(group => (
-                      <SelectItem key={group.id} value={group.id.toString()}>
-                        {group.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* 设备选择 */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-white/80">目标设备</label>
-                <Select value={selectedDevice} onValueChange={setSelectedDevice}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">全部设备</SelectItem>
-                    {devices.map(device => (
-                      <SelectItem key={device.id} value={device.id.toString()}>
-                        {device.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* 分析模式选择 */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-white/80">分析模式</label>
-                <Select value={analysisMode} onValueChange={(value: any) => setAnalysisMode(value)}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="overview">
-                      <div className="flex items-center gap-2">
-                        <BarChart3 className="w-4 h-4" />
-                        概览分析
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="exploration">
-                      <div className="flex items-center gap-2">
-                        <Eye className="w-4 h-4" />
-                        数据探索
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="anomaly">
-                      <div className="flex items-center gap-2">
-                        <AlertTriangle className="w-4 h-4" />
-                        异常检测
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="performance">
-                      <div className="flex items-center gap-2">
-                        <TrendingUp className="w-4 h-4" />
-                        性能分析
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="trends">
-                      <div className="flex items-center gap-2">
-                        <Brain className="w-4 h-4" />
-                        趋势预测
-                      </div>
-                    </SelectItem>
-                    <SelectItem value="comparison">
-                      <div className="flex items-center gap-2">
-                        <Layers className="w-4 h-4" />
-                        对比分析
-                      </div>
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              <Select value={timeRange} onValueChange={(value: any) => setTimeRange(value)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="10m">最近10分钟</SelectItem>
+                  <SelectItem value="30m">最近30分钟</SelectItem>
+                  <SelectItem value="1h">最近1小时</SelectItem>
+                  <SelectItem value="24h">最近24小时</SelectItem>
+                  <SelectItem value="7d">最近7天</SelectItem>
+                  <SelectItem value="30d">最近30天</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
-            {/* 高级筛选选项 */}
-            {showAdvancedFilters && (
-              <div className="mt-6 pt-6 border-t border-slate-200">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-white/80">搜索设备</label>
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-white/50" />
-                      <Input
-                        placeholder="搜索设备名称或类型..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="pl-10"
-                      />
+            {/* 分组选择 */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-white/80">设备分组</label>
+              <Select value={selectedGroup} onValueChange={setSelectedGroup}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">全部分组</SelectItem>
+                  {groups.map(group => (
+                    <SelectItem key={group.id} value={group.id.toString()}>
+                      {group.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* 设备选择 */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-white/80">目标设备</label>
+              <Select value={selectedDevice} onValueChange={setSelectedDevice}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">全部设备</SelectItem>
+                  {devices.map(device => (
+                    <SelectItem key={device.id} value={device.id.toString()}>
+                      {device.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* 分析模式选择 */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-white/80">分析模式</label>
+              <Select value={analysisMode} onValueChange={(value: any) => setAnalysisMode(value)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="overview">
+                    <div className="flex items-center gap-2">
+                      <BarChart3 className="w-4 h-4" />
+                      概览分析
                     </div>
-                  </div>
+                  </SelectItem>
+                  <SelectItem value="exploration">
+                    <div className="flex items-center gap-2">
+                      <Eye className="w-4 h-4" />
+                      数据探索
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="anomaly">
+                    <div className="flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4" />
+                      异常检测
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="performance">
+                    <div className="flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4" />
+                      性能分析
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="trends">
+                    <div className="flex items-center gap-2">
+                      <Brain className="w-4 h-4" />
+                      趋势预测
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="comparison">
+                    <div className="flex items-center gap-2">
+                      <Layers className="w-4 h-4" />
+                      对比分析
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-white/80">数据质量</label>
-                    <Select value={dataQualityFilter} onValueChange={setDataQualityFilter}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">全部质量</SelectItem>
-                        <SelectItem value="high">高质量 (≥100数据点)</SelectItem>
-                        <SelectItem value="medium">中等质量 (10-100数据点)</SelectItem>
-                        <SelectItem value="low">低质量 (&lt;10数据点)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-white/80">性能筛选</label>
-                    <Select value={performanceFilter} onValueChange={setPerformanceFilter}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">全部性能</SelectItem>
-                        <SelectItem value="excellent">优秀 (&lt;100ms)</SelectItem>
-                        <SelectItem value="good">良好 (100-300ms)</SelectItem>
-                        <SelectItem value="poor">较差 (&gt;300ms)</SelectItem>
-                      </SelectContent>
-                    </Select>
+          {/* 高级筛选选项 */}
+          {showAdvancedFilters && (
+            <div className="mt-6 pt-6 border-t border-slate-200">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-white/80">搜索设备</label>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-white/50" />
+                    <Input
+                      placeholder="搜索设备名称或类型..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-10"
+                    />
                   </div>
                 </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-white/80">数据质量</label>
+                  <Select value={dataQualityFilter} onValueChange={setDataQualityFilter}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">全部质量</SelectItem>
+                      <SelectItem value="high">高质量 (≥100数据点)</SelectItem>
+                      <SelectItem value="medium">中等质量 (10-100数据点)</SelectItem>
+                      <SelectItem value="low">低质量 (&lt;10数据点)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-white/80">性能筛选</label>
+                  <Select value={performanceFilter} onValueChange={setPerformanceFilter}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">全部性能</SelectItem>
+                      <SelectItem value="excellent">优秀 (&lt;100ms)</SelectItem>
+                      <SelectItem value="good">良好 (100-300ms)</SelectItem>
+                      <SelectItem value="poor">较差 (&gt;300ms)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-            )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -1052,15 +1052,15 @@ export default function StatisticsPage() {
                         <div key={index} className="border-l-4 border-red-500 pl-4 py-2">
                           <div className="flex items-start justify-between">
                             <div>
-                              <h4 className="font-semibold text-slate-900">{anomaly.device_name}</h4>
-                              <p className="text-sm text-slate-600">{anomaly.anomaly_description}</p>
-                              <p className="text-xs text-slate-500 mt-1">
+                              <h4 className="font-semibold text-white">{anomaly.device_name}</h4>
+                              <p className="text-sm text-white/60">{anomaly.anomaly_description}</p>
+                              <p className="text-xs text-white/50 mt-1">
                                 地址: {anomaly.address} | 时间: {new Date(anomaly.timestamp).toLocaleString('zh-CN')}
                               </p>
                             </div>
                             <Badge variant={
                               anomaly.severity === 'high' ? 'destructive' :
-                              anomaly.severity === 'medium' ? 'default' : 'secondary'
+                                anomaly.severity === 'medium' ? 'default' : 'secondary'
                             }>
                               {anomaly.severity === 'high' ? '高' : anomaly.severity === 'medium' ? '中' : '低'}
                             </Badge>
@@ -1069,7 +1069,7 @@ export default function StatisticsPage() {
                       ))}
                     </div>
                   ) : (
-                    <div className="text-center py-12 text-slate-400">
+                    <div className="text-center py-12 text-white/40">
                       <AlertTriangle className="h-12 w-12 mx-auto mb-4 opacity-50" />
                       <p>在{getTimeRangeText(timeRange)}内未检测到异常</p>
                     </div>
@@ -1089,13 +1089,13 @@ export default function StatisticsPage() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-slate-600">平均响应时间</p>
-                      <p className="text-3xl font-bold text-blue-600 mt-2">
+                      <p className="text-sm font-medium text-white/60">平均响应时间</p>
+                      <p className="text-3xl font-bold text-blue-400 mt-2">
                         {performanceData?.summary?.avg_response_time?.toFixed(0) || 0}ms
                       </p>
                     </div>
-                    <div className="p-3 bg-blue-100 rounded-lg">
-                      <Clock className="w-6 h-6 text-blue-600" />
+                    <div className="p-3 bg-blue-500/20 rounded-lg">
+                      <Clock className="w-6 h-6 text-blue-400" />
                     </div>
                   </div>
                 </CardContent>
@@ -1105,13 +1105,13 @@ export default function StatisticsPage() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-slate-600">正常运行时间</p>
-                      <p className="text-3xl font-bold text-emerald-600 mt-2">
+                      <p className="text-sm font-medium text-white/60">正常运行时间</p>
+                      <p className="text-3xl font-bold text-emerald-400 mt-2">
                         {performanceData?.summary?.avg_uptime?.toFixed(1) || 0}%
                       </p>
                     </div>
-                    <div className="p-3 bg-emerald-100 rounded-lg">
-                      <Shield className="w-6 h-6 text-emerald-600" />
+                    <div className="p-3 bg-emerald-500/20 rounded-lg">
+                      <Shield className="w-6 h-6 text-emerald-400" />
                     </div>
                   </div>
                 </CardContent>
@@ -1121,13 +1121,13 @@ export default function StatisticsPage() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-slate-600">采集成功率</p>
-                      <p className="text-3xl font-bold text-purple-600 mt-2">
+                      <p className="text-sm font-medium text-white/60">采集成功率</p>
+                      <p className="text-3xl font-bold text-purple-400 mt-2">
                         {performanceData?.summary?.avg_collection_rate?.toFixed(1) || 0}%
                       </p>
                     </div>
-                    <div className="p-3 bg-purple-100 rounded-lg">
-                      <CheckCircle className="w-6 h-6 text-purple-600" />
+                    <div className="p-3 bg-purple-500/20 rounded-lg">
+                      <CheckCircle className="w-6 h-6 text-purple-400" />
                     </div>
                   </div>
                 </CardContent>
@@ -1137,13 +1137,13 @@ export default function StatisticsPage() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-slate-600">设备状态分布</p>
-                      <p className="text-3xl font-bold text-amber-600 mt-2">
+                      <p className="text-sm font-medium text-white/60">设备状态分布</p>
+                      <p className="text-3xl font-bold text-amber-400 mt-2">
                         {performanceData?.summary?.healthy_devices || 0}
                       </p>
                     </div>
-                    <div className="p-3 bg-amber-100 rounded-lg">
-                      <Activity className="w-6 h-6 text-amber-600" />
+                    <div className="p-3 bg-amber-500/20 rounded-lg">
+                      <Activity className="w-6 h-6 text-amber-400" />
                     </div>
                   </div>
                 </CardContent>
@@ -1225,19 +1225,19 @@ export default function StatisticsPage() {
                         .sort((a: any, b: any) => b.health_score - a.health_score)
                         .slice(0, 5)
                         .map((device: any, index: number) => (
-                          <div key={device.device_id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                          <div key={device.device_id} className="flex items-center justify-between p-3 bg-white/5 rounded-lg border border-white/10">
                             <div className="flex items-center gap-3">
                               <div className="w-8 h-8 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-sm font-semibold">
                                 {index + 1}
                               </div>
                               <div>
-                                <h4 className="font-medium text-slate-900">{device.device_name}</h4>
-                                <p className="text-xs text-slate-500">ID: {device.device_id}</p>
+                                <h4 className="font-medium text-white">{device.device_name}</h4>
+                                <p className="text-xs text-white/50">ID: {device.device_id}</p>
                               </div>
                             </div>
                             <div className="text-right">
-                              <div className="text-lg font-semibold text-emerald-600">{device.health_score?.toFixed(0)}</div>
-                              <p className="text-xs text-slate-500">健康评分</p>
+                              <div className="text-lg font-semibold text-emerald-400">{device.health_score?.toFixed(0)}</div>
+                              <p className="text-xs text-white/50">健康评分</p>
                             </div>
                           </div>
                         ))}
@@ -1259,19 +1259,19 @@ export default function StatisticsPage() {
                         .sort((a: any, b: any) => a.health_score - b.health_score)
                         .slice(0, 5)
                         .map((device: any, index: number) => (
-                          <div key={device.device_id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                          <div key={device.device_id} className="flex items-center justify-between p-3 bg-white/5 rounded-lg border border-white/10">
                             <div className="flex items-center gap-3">
                               <div className="w-8 h-8 bg-red-100 text-red-700 rounded-full flex items-center justify-center text-sm font-semibold">
                                 {index + 1}
                               </div>
                               <div>
-                                <h4 className="font-medium text-slate-900">{device.device_name}</h4>
-                                <p className="text-xs text-slate-500">ID: {device.device_id}</p>
+                                <h4 className="font-medium text-white">{device.device_name}</h4>
+                                <p className="text-xs text-white/50">ID: {device.device_id}</p>
                               </div>
                             </div>
                             <div className="text-right">
-                              <div className="text-lg font-semibold text-red-600">{device.health_score?.toFixed(0)}</div>
-                              <p className="text-xs text-slate-500">健康评分</p>
+                              <div className="text-lg font-semibold text-red-400">{device.health_score?.toFixed(0)}</div>
+                              <p className="text-xs text-white/50">健康评分</p>
                             </div>
                           </div>
                         ))}
@@ -1294,11 +1294,11 @@ export default function StatisticsPage() {
                 <div>
                   <h3 className="text-xl font-semibold text-slate-900">
                     {analysisMode === 'exploration' ? '数据探索' :
-                     analysisMode === 'trends' ? '趋势预测' : '对比分析'}
+                      analysisMode === 'trends' ? '趋势预测' : '对比分析'}
                   </h3>
                   <p className="text-slate-600 mt-2">
                     {analysisMode === 'exploration' ? '交互式数据探索功能正在开发中' :
-                     analysisMode === 'trends' ? '智能趋势预测功能正在开发中' : '多维度对比分析功能正在开发中'}
+                      analysisMode === 'trends' ? '智能趋势预测功能正在开发中' : '多维度对比分析功能正在开发中'}
                   </p>
                 </div>
                 <Badge variant="outline">即将推出</Badge>
@@ -1345,7 +1345,7 @@ export default function StatisticsPage() {
                           <TableCell className="px-6 py-4 text-sm text-white/80">{Object.keys(stat.statistics?.addresses || {}).length}</TableCell>
                           <TableCell className="px-6 py-4 text-sm text-white/60">{stat.time_range}</TableCell>
                           <TableCell className="px-6 py-4">
-                            <Badge variant={hasData ? 'glass-success' : 'outline'} className="gap-1.5 px-2.5 py-1.5">
+                            <Badge variant="glass" className={`gap-1.5 px-2.5 py-1.5 ${hasData ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-white/5 text-white/50 border-white/10'}`}>
                               <span className="text-xs font-semibold">{hasData ? '有数据' : '无数据'}</span>
                             </Badge>
                           </TableCell>
@@ -1359,6 +1359,6 @@ export default function StatisticsPage() {
           </Card>
         )}
       </div>
-        </div>
+    </div>
   )
 }

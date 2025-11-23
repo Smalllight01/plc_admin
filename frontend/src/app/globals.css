@@ -5,76 +5,56 @@
 
 @layer base {
   :root {
-    /* Novara风格深色玻璃拟态色彩系统 */
+    /* Glassmorphism 2.0 - Light Mode */
     --background: 0 0% 98%;
-    --foreground: 0 0% 15%;
+    --foreground: 0 0% 10%;
 
-    /* 卡片和表面 - 浅色模式 */
+    /* Card & Surface */
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 15%;
-    --surface: rgba(24, 24, 27, 0.95);
-    --surface-light: rgba(39, 39, 42, 0.8);
-    --surface-dark: rgba(17, 17, 19, 0.98);
+    --card-foreground: 0 0% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
 
-    /* 卡片阴影系统 */
-    --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    --card-shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.08);
+    /* Primary Colors - Emerald Green */
+    --primary: 160 84% 39%;
+    --primary-foreground: 0 0% 98%;
+    --primary-light: 160 84% 50%;
+    --primary-dark: 160 84% 30%;
 
-    /* 主要色彩 - 保持蓝色系作为备用 */
-    --primary: 221 83% 53%;
-    --primary-foreground: 0 0% 100%;
-    --primary-light: 221 83% 65%;
-    --primary-dark: 221 83% 45%;
+    /* Secondary Colors */
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 10%;
 
-    /* 次要色彩 */
-    --secondary: 210 17% 98%;
-    --secondary-foreground: 0 0% 25%;
-
-    /* 静音色彩 */
-    --muted: 210 17% 96%;
+    /* Muted Colors */
+    --muted: 0 0% 96%;
     --muted-foreground: 0 0% 45%;
 
-    /* 强调色彩 - Novara翠绿色 */
+    /* Accent Colors - Emerald Green */
     --accent: 160 84% 39%;
-    --accent-foreground: 0 0% 100%;
-    --accent-light: 160 84% 55%;
-    --accent-dark: 160 84% 25%;
+    --accent-foreground: 0 0% 98%;
 
-    /* 危险色彩 */
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 100%;
+    /* Destructive Colors */
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
 
-    /* 边框和输入框 */
+    /* Borders & Inputs */
     --border: 0 0% 90%;
     --input: 0 0% 90%;
-    --input-border: 0 0% 85%;
+    --ring: 221 83% 53%;
 
-    /* 焦点和状态 */
-    --ring: 160 84% 39%;
-    --ring-offset: 0 0% 98%;
-
-    /* 圆角 */
+    /* Radius */
     --radius: 0.75rem;
     --radius-sm: 0.5rem;
     --radius-lg: 1rem;
 
-    /* 阴影系统 - 浅色模式 */
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
-    --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08);
-    --shadow-xl: 0 16px 40px rgba(0, 0, 0, 0.10);
+    /* Chart Colors */
+    --chart-1: 160 84% 45%;
+    --chart-2: 173 80% 40%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
 
-    /* 渐变背景 - 浅色模式 */
-    --gradient-primary: linear-gradient(135deg, hsl(221, 83%, 53%), hsl(221, 73%, 58%));
-    --gradient-surface: linear-gradient(135deg, hsl(0, 0%, 100%), hsl(210, 17%, 98%));
-    --gradient-accent: linear-gradient(135deg, hsl(160, 84%, 39%), hsl(160, 74%, 44%));
-
-    /* 图表色彩 */
-    --chart-1: 160 84% 39%;
-    --chart-2: 221 83% 53%;
-    --chart-3: 142 71% 45%;
-    --chart-4: 48 96% 53%;
-    --chart-5: 340 82% 52%;
+    /* Sidebar */
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -86,84 +66,59 @@
   }
 
   .dark {
-    /* Novara风格深色玻璃拟态主题 */
-    --background: linear-gradient(to bottom right, #064e3b, #022c22, #0f172a);
-    --foreground: 0 0% 95%;
+    /* Glassmorphism 2.0 - Dark Mode (No Blue) */
+    --background: 0 0% 7%;
+    --foreground: 0 0% 98%;
 
-    /* 卡片和表面 - 深色模式玻璃效果 */
-    --card: rgba(39, 39, 42, 0.8);
-    --card-foreground: 0 0% 95%;
-    --surface: rgba(24, 24, 27, 0.95);
-    --surface-light: rgba(39, 39, 42, 0.8);
-    --surface-dark: rgba(17, 17, 19, 0.98);
+    /* Card & Surface - Semi-transparent Glass */
+    --card: 0 0% 7%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 7%;
+    --popover-foreground: 0 0% 98%;
 
-    /* 卡片阴影系统 - 深色模式 */
-    --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-    --card-shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.35);
+    /* Primary Colors - Neon Emerald */
+    --primary: 160 84% 50%;
+    --primary-foreground: 0 0% 10%;
+    --primary-light: 160 84% 60%;
+    --primary-dark: 160 84% 40%;
 
-    /* 主要色彩 */
-    --primary: 221 83% 65%;
-    --primary-foreground: 0 0% 8%;
-    --primary-light: 221 83% 75%;
-    --primary-dark: 221 83% 55%;
-
-    /* 次要色彩 */
+    /* Secondary Colors */
     --secondary: 0 0% 15%;
-    --secondary-foreground: 0 0% 85%;
+    --secondary-foreground: 0 0% 98%;
 
-    /* 静音色彩 */
-    --muted: 0 0% 18%;
+    /* Muted Colors */
+    --muted: 0 0% 15%;
     --muted-foreground: 0 0% 65%;
 
-    /* 强调色彩 - Novara翠绿色 */
-    --accent: 160 84% 55%;
-    --accent-foreground: 0 0% 8%;
-    --accent-light: 160 84% 65%;
-    --accent-dark: 160 84% 45%;
+    /* Accent Colors - Emerald Green */
+    --accent: 160 84% 50%;
+    --accent-foreground: 0 0% 10%;
 
-    /* 危险色彩 */
-    --destructive: 0 62% 60%;
-    --destructive-foreground: 0 0% 8%;
+    /* Destructive Colors */
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 0 0% 98%;
 
-    /* 边框和输入框 */
-    --border: 0 0% 20%;
-    --input: 0 0% 18%;
-    --input-border: 0 0% 25%;
+    /* Borders & Inputs */
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 0 0% 85%;
 
-    /* 焦点和状态 */
-    --ring: 160 84% 55%;
-    --ring-offset: 0 0% 8%;
+    /* Chart Colors - Vibrant (No Blue) */
+    --chart-1: 160 70% 50%;
+    --chart-2: 173 70% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
 
-    /* 圆角 */
-    --radius: 0.75rem;
-    --radius-sm: 0.5rem;
-    --radius-lg: 1rem;
-
-    /* 阴影系统 - 深色模式 */
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-    --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
-    --shadow-xl: 0 16px 40px rgba(0, 0, 0, 0.6);
-
-    /* 渐变背景 - 深色模式 */
-    --gradient-primary: linear-gradient(135deg, hsl(160, 84%, 55%), hsl(160, 74%, 60%));
-    --gradient-surface: linear-gradient(135deg, rgba(39, 39, 42, 0.8), rgba(24, 24, 27, 0.95));
-    --gradient-accent: linear-gradient(135deg, hsl(160, 84%, 55%), hsl(160, 74%, 50%));
-
-    /* 图表色彩 - 深色模式 */
-    --chart-1: 160 84% 55%;
-    --chart-2: 221 83% 65%;
-    --chart-3: 142 71% 55%;
-    --chart-4: 48 96% 60%;
-    --chart-5: 340 82% 60%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    /* Sidebar */
+    --sidebar-background: 0 0% 7%;
+    --sidebar-foreground: 0 0% 96%;
+    --sidebar-primary: 160 84% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 0 0% 12%;
+    --sidebar-accent-foreground: 0 0% 96%;
+    --sidebar-border: 0 0% 12%;
+    --sidebar-ring: 160 84% 50%;
   }
 }
 
@@ -171,755 +126,95 @@
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
-    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
-  }
-
-  /* 字体层次系统 */
-  h1, .text-h1 {
-    @apply text-4xl font-bold tracking-tight;
-    font-variant-numeric: lining-nums;
-  }
-
-  h2, .text-h2 {
-    @apply text-3xl font-semibold tracking-tight;
-  }
-
-  h3, .text-h3 {
-    @apply text-2xl font-semibold tracking-tight;
-  }
-
-  h4, .text-h4 {
-    @apply text-xl font-semibold tracking-tight;
-  }
-
-  .text-body-lg {
-    @apply text-lg font-normal leading-relaxed;
-  }
-
-  .text-body {
-    @apply text-base font-normal leading-normal;
-  }
-
-  .text-body-sm {
-    @apply text-sm font-normal leading-snug;
-  }
-
-  .text-caption {
-    @apply text-xs font-normal leading-none text-muted-foreground;
-  }
-
-  .text-mono {
-    font-family: var(--font-mono), 'SF Mono', Monaco, 'Cascadia Code', monospace;
-    font-feature-settings: "tnum" 1;
-  }
-
-  /* 全局动画规范变量 */
-  :root {
-    --hover-scale: 1.02;
-    --transition-duration: 300ms;
-    --transition-easing: cubic-bezier(0.4, 0, 0.2, 1);
-    --shadow-hover: var(--shadow-lg);
-    --focus-ring: 0 0 0 3px hsl(var(--ring) / 0.1);
+    background-image:
+      radial-gradient(circle at 15% 50%, rgba(255, 255, 255, 0.02), transparent 25%),
+      radial-gradient(circle at 85% 30%, rgba(255, 255, 255, 0.02), transparent 25%);
+    background-attachment: fixed;
   }
 }
 
-/* Novara风格玻璃拟态组件样式 */
 @layer components {
-  /* react-day-picker 统一风格覆盖（兼容默认样式结构） */
-  .rdp {
-    @apply rounded-2xl glass-surface-light p-3 text-white;
-  }
-  /* react-day-picker 主题与类名修正 */
-  .rdp-root {
-    /* 统一为“查询数据”按钮的翠绿色主题 */
-    --rdp-accent-color: #059669; /* emerald-600 */
-    --rdp-accent-background-color: rgba(5, 150, 105, 0.20);
-    --rdp-today-color: var(--rdp-accent-color);
 
-    /* 范围中间：提高对比度，不与文字颜色相近 */
-    --rdp-range_middle-background-color: rgba(5, 150, 105, 0.30);
-    --rdp-range_middle-color: #ffffff;
-
-    /* 范围起止：统一为主题色背景与白色文字 */
-    --rdp-range_start-color: #ffffff;
-    --rdp-range_start-date-background-color: #059669; /* emerald-600 */
-    --rdp-range_end-color: #ffffff;
-    --rdp-range_end-date-background-color: #059669;   /* emerald-600 */
+  /* Glassmorphism Utilities */
+  .glass {
+    @apply bg-white/5 backdrop-blur-xl border border-white/10 shadow-glass;
   }
 
-  .rdp-caption_label {
-    @apply text-sm font-semibold text-white/90;
+  .glass-hover {
+    @apply hover:bg-white/10 hover:border-white/20 hover:shadow-glass-hover transition-all duration-300;
   }
-  /* 导航按钮实际类名为 rdp-button_next / rdp-button_previous，图标填充取决于 --rdp-accent-color */
-  .rdp-button_next,
-  .rdp-button_previous {
-    @apply rounded-xl hover:bg-emerald-600/20 focus:outline-none focus:ring-2 focus:ring-emerald-500;
-  }
-  .rdp-day {
-    @apply hover:bg-white/10 hover:text-white;
-  }
-  /* 选中日期：库默认仅设置边框，这里统一背景与文字颜色 */
-  .rdp-selected .rdp-day_button {
-    @apply bg-emerald-600 text-white hover:bg-emerald-700;
-  }
-  .rdp-day_today .rdp-day_button {
-    @apply ring-1 ring-emerald-500/40;
-  }
-  .rdp-outside {
-    @apply opacity-60;
-  }
-  .rdp-disabled {
-    @apply opacity-30;
-  }
-  .rdp-range_start .rdp-day_button,
-  .rdp-range_end .rdp-day_button {
-    @apply text-white rounded-lg;
-  }
-  .rdp-range_middle {
-    @apply rounded-lg;
-  }
-  .rdp-range_middle .rdp-day_button {
-    @apply text-white;
-  }
-  /* 玻璃拟态卡片组件 */
+
   .glass-card {
-    @apply bg-card/80 backdrop-blur-xl text-card-foreground rounded-3xl border border-white/10 relative;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    transition: all 0.3s ease;
-    background: rgba(39, 39, 42, 0.8);
+    @apply glass rounded-xl p-6 relative overflow-hidden;
   }
 
-  .glass-card:hover {
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-    border-color: rgba(255, 255, 255, 0.2);
-    transform: translateY(-2px) scale(1.01);
+  .glass-panel {
+    @apply bg-black/20 backdrop-blur-2xl border border-white/5 shadow-xl;
   }
 
-  /* 保留原有的neumorphic样式作为备选 */
-  .neumorphic-card {
-    @apply bg-card text-card-foreground rounded-xl border-0 relative;
-    box-shadow: var(--shadow);
-    transition: all var(--transition-duration) var(--transition-easing);
-    background: var(--gradient-surface);
-    backdrop-filter: blur(10px);
+  /* Button Styles */
+  .btn-glass {
+    @apply relative overflow-hidden rounded-lg px-4 py-2 font-medium transition-all duration-300 bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/20 hover:shadow-glow active:scale-95 disabled:opacity-50 disabled:pointer-events-none;
   }
 
-  .neumorphic-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(135deg,
-      hsl(var(--card) / 0.8) 0%,
-      hsl(var(--card) / 0.4) 50%,
-      hsl(var(--card) / 0.8) 100%);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
+  .btn-glass-primary {
+    @apply bg-primary/80 text-primary-foreground hover:bg-primary/90 border-primary/50 shadow-lg shadow-primary/20;
   }
 
-  .neumorphic-card:hover {
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-4px) scale(var(--hover-scale));
+  .btn-glass-accent {
+    @apply bg-accent/80 text-accent-foreground hover:bg-accent/90 border-accent/50 shadow-lg shadow-accent/20;
   }
 
-  .neumorphic-card:active {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow);
+  .btn-glass-ghost {
+    @apply bg-transparent border-transparent hover:bg-white/5 hover:text-white;
   }
 
-  /* 玻璃拟态按钮样式 */
-  .glass-btn {
-    @apply px-6 py-3 rounded-2xl font-medium transition-all duration-300 ease-in-out;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    backdrop-filter: blur(8px);
-    background: rgba(39, 39, 42, 0.6);
+  /* Input Styles */
+  .input-glass {
+    @apply bg-black/20 border-white/10 text-white placeholder:text-white/40 focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all duration-300;
   }
 
-  .glass-btn:hover {
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-    border-color: rgba(255, 255, 255, 0.2);
-    transform: translateY(-2px) scale(1.02);
+  /* Table Styles */
+  .table-glass {
+    @apply w-full border-collapse;
   }
 
-  .glass-btn-primary {
-    @apply glass-btn bg-accent/20 text-accent-foreground ring-1 ring-accent/30 hover:bg-accent/30;
+  .table-glass th {
+    @apply text-left px-4 py-3 text-sm font-medium text-muted-foreground border-b border-white/10;
   }
 
-  .glass-btn-secondary {
-    @apply glass-btn bg-white/10 text-white/90 ring-1 ring-white/20 hover:bg-white/20;
+  .table-glass td {
+    @apply px-4 py-3 text-sm border-b border-white/5 transition-colors duration-200;
   }
 
-  /* 保留原有按钮样式 */
-  .neumorphic-btn {
-    @apply px-6 py-3 rounded-xl font-medium transition-all duration-300 ease-in-out;
-    box-shadow: var(--shadow);
-    border: none;
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
+  .table-glass tr:hover td {
+    @apply bg-white/5;
   }
 
-  .neumorphic-btn::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg,
-      rgba(255, 255, 255, 0.1) 0%,
-      rgba(255, 255, 255, 0) 50%,
-      rgba(255, 255, 255, 0.1) 100%);
-    border-radius: inherit;
-    z-index: 1;
-  }
-
-  .neumorphic-btn:hover {
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-2px) scale(var(--hover-scale));
-  }
-
-  .neumorphic-btn:active {
-    transform: translateY(0);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .neumorphic-btn-primary {
-    @apply neumorphic-btn bg-primary text-primary-foreground;
-    background: var(--gradient-primary);
-  }
-
-  .neumorphic-btn-primary::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg,
-      rgba(255, 255, 255, 0.2) 0%,
-      rgba(255, 255, 255, 0) 50%,
-      rgba(255, 255, 255, 0.2) 100%);
-    border-radius: inherit;
-    z-index: 1;
-  }
-
-  .neumorphic-btn-secondary {
-    @apply neumorphic-btn bg-secondary text-secondary-foreground;
-  }
-
-  .neumorphic-btn-accent {
-    @apply neumorphic-btn bg-accent text-accent-foreground;
-    background: var(--gradient-accent);
-  }
-
-  .neumorphic-btn-ghost {
-    @apply neumorphic-btn bg-transparent text-foreground border border-border;
-    box-shadow: none;
-  }
-
-  .neumorphic-btn-ghost:hover {
-    @apply bg-muted/50;
-    box-shadow: var(--shadow-sm);
-  }
-
-  /* 增强输入框样式 */
-  .neumorphic-input {
-    @apply w-full px-4 py-3 bg-card text-foreground rounded-xl border border-input;
-    box-shadow: inset var(--shadow-sm);
-    transition: all var(--transition-duration) var(--transition-easing);
-    border-color: hsl(var(--input-border));
-    background: var(--gradient-surface);
-  }
-
-  .neumorphic-input:focus {
-    outline: none;
-    border-color: hsl(var(--ring));
-    box-shadow: inset var(--shadow-sm), var(--focus-ring);
-    transform: translateY(-1px);
-  }
-
-  .neumorphic-input:hover {
-    border-color: hsl(var(--ring) / 0.5);
-  }
-
-  /* 增强表格样式 */
-  .neumorphic-table {
-    @apply w-full rounded-xl overflow-hidden;
-    box-shadow: var(--shadow);
-    background: var(--gradient-surface);
-  }
-
-  .neumorphic-table thead {
-    @apply bg-muted/80 backdrop-blur-sm;
-  }
-
-  .neumorphic-table th {
-    @apply px-6 py-4 text-left text-sm font-semibold text-foreground border-b border-border;
-    background: linear-gradient(135deg, hsl(var(--muted)), hsl(var(--muted) / 0.8));
-  }
-
-  .neumorphic-table td {
-    @apply px-6 py-4 text-left border-b border-border;
-    transition: all var(--transition-duration) var(--transition-easing);
-  }
-
-  .neumorphic-table tbody tr {
-    @apply bg-card/50;
-    transition: all var(--transition-duration) var(--transition-easing);
-  }
-
-  .neumorphic-table tbody tr:hover {
-    @apply bg-muted/30;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  }
-
-  .neumorphic-table tbody tr:nth-child(even) {
-    @apply bg-muted/20;
-  }
-
-  /* 增强状态指示器 */
-  .status-indicator {
-    @apply inline-flex items-center px-4 py-2 rounded-full text-sm font-medium;
-    transition: all var(--transition-duration) var(--transition-easing);
-    box-shadow: var(--shadow-sm);
-    backdrop-filter: blur(8px);
-  }
-
-  .status-indicator::before {
-    content: '';
-    @apply w-2 h-2 rounded-full mr-2;
-    animation: pulse 2s infinite;
-  }
-
-  .status-online {
-    @apply bg-green-50 text-green-700 border border-green-200 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800;
-  }
-
-  .status-online::before {
-    @apply bg-green-500;
-  }
-
-  .status-offline {
-    @apply bg-red-50 text-red-700 border border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800;
-  }
-
-  .status-offline::before {
-    @apply bg-red-500;
-  }
-
-  .status-connecting {
-    @apply bg-yellow-50 text-yellow-700 border border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-800;
-  }
-
-  .status-connecting::before {
-    @apply bg-yellow-500;
-    animation: pulse 1s infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-  }
-
-  /* 侧边栏样式 */
-  .neumorphic-sidebar {
-    @apply bg-card border-r border-border;
-    box-shadow: var(--shadow);
-  }
-
-  /* 顶部导航栏 */
-  .neumorphic-header {
-    @apply bg-card border-b border-border;
-    box-shadow: var(--shadow-sm);
-  }
-
-  /* 增强统计卡片 */
-  .stat-card {
-    @apply neumorphic-card p-6 relative overflow-hidden;
-    background: var(--gradient-surface);
-  }
-
-  .stat-card::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 80px;
-    height: 80px;
-    background: linear-gradient(135deg, hsl(var(--primary) / 0.1), transparent);
-    border-radius: 0 0 0 100%;
-  }
-
-  .stat-card-number {
-    @apply text-4xl font-bold text-foreground;
-    font-variant-numeric: tabular-nums;
-    font-family: var(--font-mono);
-  }
-
-  .stat-card-label {
-    @apply text-sm text-muted-foreground mt-2;
-  }
-
-  .stat-card-trend {
-    @apply inline-flex items-center text-xs font-medium mt-1;
-  }
-
-  .trend-up {
-    @apply text-green-600;
-  }
-
-  .trend-down {
-    @apply text-red-600;
-  }
-
-  /* 响应式网格系统 */
-  .dashboard-grid {
-    @apply grid gap-6;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  }
-
-  .responsive-grid-2 {
-    @apply grid gap-6;
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-  }
-
-  .responsive-grid-3 {
-    @apply grid gap-6;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  }
-
-  .responsive-grid-4 {
-    @apply grid gap-6;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  }
-
-  /* 移动端优化网格 */
-  @media (max-width: 768px) {
-    .dashboard-grid,
-    .responsive-grid-2,
-    .responsive-grid-3,
-    .responsive-grid-4 {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
-
-    /* 移动端字体大小调整 */
-    .text-h1 {
-      @apply text-3xl;
-    }
-
-    .text-h2 {
-      @apply text-2xl;
-    }
-
-    .text-h3 {
-      @apply text-xl;
-    }
-
-    .text-h4 {
-      @apply text-lg;
-    }
-
-    .text-body {
-      @apply text-sm;
-    }
-
-    .text-body-sm {
-      @apply text-xs;
-    }
-
-    .text-caption {
-      @apply text-xs;
-    }
-
-    /* 移动端卡片间距调整 */
-    .neumorphic-card {
-      @apply p-6;
-    }
-
-    /* 移动端按钮大小调整 */
-    .neumorphic-btn {
-      @apply px-4 py-3 text-sm;
-    }
-
-    /* 移动端统计卡片调整 */
-    .stat-card-number {
-      @apply text-3xl;
-    }
-  }
-
-  /* 增强过渡动画 */
-  .smooth-transition {
-    transition: all var(--transition-duration) var(--transition-easing);
-  }
-
-  .fade-in {
-    animation: fadeIn 0.5s ease-out;
-  }
-
-  .slide-up {
-    animation: slideUp 0.4s ease-out;
-  }
-
-  .scale-in {
-    animation: scaleIn 0.3s ease-out;
-  }
-
-  /* 增强加载状态 */
-  .loading-skeleton {
-    @apply bg-muted rounded-xl animate-pulse;
-    background: linear-gradient(90deg,
-      hsl(var(--muted)) 0%,
-      hsl(var(--muted) / 0.7) 50%,
-      hsl(var(--muted)) 100%);
-    background-size: 200% 100%;
-    animation: loading 2s ease-in-out infinite;
-  }
-
-  .loading-shimmer {
-    @apply relative overflow-hidden bg-muted rounded-xl;
-  }
-
-  .loading-shimmer::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg,
-      transparent 0%,
-      hsl(var(--muted-foreground) / 0.1) 50%,
-      transparent 100%);
-    animation: shimmer 1.5s infinite;
-  }
-
-  @keyframes loading {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
-  }
-
-  @keyframes shimmer {
-    0% { left: -100%; }
-    100% { left: 100%; }
-  }
-
-  /* 滚动条样式 */
-  .custom-scrollbar::-webkit-scrollbar {
+  /* Scrollbar */
+  ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
 
-  .custom-scrollbar::-webkit-scrollbar-track {
-    @apply bg-muted rounded-full;
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
   }
 
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    @apply bg-muted-foreground/30 rounded-full;
-    transition: background 0.2s ease;
+  ::-webkit-scrollbar-thumb {
+    @apply bg-white/10 rounded-full hover:bg-white/20 transition-colors;
   }
 
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    @apply bg-muted-foreground/50;
+  /* Animations */
+  .animate-in-up {
+    animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
-  /* 渐变文字 */
-  .gradient-text {
-    background: var(--gradient-primary);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  .animate-in-fade {
+    animation: fadeIn 0.6s ease-out forwards;
   }
-
-  /* 浮动操作按钮 */
-  .fab {
-    @apply fixed bottom-6 right-6 w-14 h-14 rounded-full bg-primary text-primary-foreground;
-    box-shadow: var(--shadow-lg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all var(--transition-duration) var(--transition-easing);
-  }
-
-  .fab:hover {
-    box-shadow: var(--shadow-xl);
-    transform: translateY(-2px) scale(var(--hover-scale));
-  }
-
-  /* 增强hover动画类 */
-  .hover-lift {
-    transition: all var(--transition-duration) var(--transition-easing);
-  }
-
-  .hover-lift:hover {
-    transform: translateY(-2px) scale(var(--hover-scale));
-    box-shadow: var(--shadow-hover);
-  }
-
-  .hover-scale {
-    transition: transform var(--transition-duration) var(--transition-easing);
-  }
-
-  .hover-scale:hover {
-    transform: scale(var(--hover-scale));
-  }
-
-  .hover-glow {
-    transition: all var(--transition-duration) var(--transition-easing);
-  }
-
-  .hover-glow:hover {
-    box-shadow: 0 0 20px hsl(var(--primary) / 0.2);
-  }
-
-  /* 按钮统一hover效果 */
-  .btn-hover {
-    transition: all var(--transition-duration) var(--transition-easing);
-  }
-
-  .btn-hover:hover {
-    transform: translateY(-1px) scale(var(--hover-scale));
-  }
-
-  /* 移动端触摸优化 */
-  @media (max-width: 768px) {
-    .touch-target {
-      min-height: 44px;
-      min-width: 44px;
-    }
-
-    .mobile-padding {
-      @apply px-4 py-3;
-    }
-
-    .mobile-text {
-      @apply text-sm;
-    }
-
-    /* 移动端按钮优化 */
-    .mobile-btn {
-      @apply py-4 text-base font-medium;
-    }
-
-    /* 移动端卡片优化 */
-    .mobile-card {
-      @apply p-4;
-    }
-
-    /* 移动端表格优化 */
-    .mobile-table {
-      @apply text-xs;
-    }
-
-    .mobile-table th,
-    .mobile-table td {
-      @apply px-3 py-2;
-    }
-  }
-
-  /* 深色模式优化 */
-  .dark .neumorphic-card {
-    backdrop-filter: blur(16px);
-  }
-
-  .dark .neumorphic-btn-primary {
-    background: linear-gradient(135deg, hsl(var(--primary-dark)), hsl(var(--primary)));
-  }
-
-  /* 无障碍访问优化 */
-  .sr-only {
-    @apply absolute w-px h-px p-0 -m-px overflow-hidden whitespace-nowrap border-0;
-  }
-
-  .focus-visible {
-    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
-  }
-}
-
-/* Novara风格布局样式 */
-@layer utilities {
-  /* 卡片背景类 */
-  .bg-card {
-    background: rgba(39, 39, 42, 0.8);
-  }
-
-  /* 玻璃拟态表面 */
-  .glass-surface {
-    background: rgba(24, 24, 27, 0.95);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .glass-surface-light {
-    background: rgba(39, 39, 42, 0.8);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  /* 翠绿色强调效果 */
-  .accent-glow {
-    box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
-  }
-
-  .accent-border {
-    border-color: rgba(16, 185, 129, 0.3);
-  }
-
-  /* 渐变背景 */
-  .bg-gradient-emerald {
-    background: linear-gradient(135deg, #065f46, #047857, #10b981);
-  }
-
-  .bg-gradient-surface {
-    background: linear-gradient(to bottom right, #064e3b, #022c22, #0f172a);
-  }
-
-  /* 延迟动画类 */
-  .animate-delay-100 {
-    animation-delay: 0.1s;
-  }
-
-  .animate-delay-200 {
-    animation-delay: 0.2s;
-  }
-
-  .animate-delay-300 {
-    animation-delay: 0.3s;
-  }
-
-  .animate-delay-400 {
-    animation-delay: 0.4s;
-  }
-
-  .animate-delay-500 {
-    animation-delay: 0.5s;
-  }
-
-  .animate-delay-600 {
-    animation-delay: 0.6s;
-  }
-}
-
-/* 保持原有的自定义样式 */
-.sidebar-transition {
-  transition: all 0.3s ease-in-out;
-}
-
-.data-table {
-  @apply w-full border-collapse;
-}
-
-.data-table th,
-.data-table td {
-  @apply border border-border px-4 py-2 text-left;
-}
-
-.data-table th {
-  @apply bg-muted font-medium;
 }

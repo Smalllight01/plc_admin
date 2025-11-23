@@ -48,12 +48,12 @@ apiClient.interceptors.response.use(
   },
   async (error) => {
     const config = error.config
-    
+
     // 初始化重试计数器
     if (!config.__retryCount) {
       config.__retryCount = 0
     }
-    
+
     // 检查是否应该重试
     const shouldRetry = (
       config.__retryCount < (config.retry || 3) &&
@@ -63,18 +63,18 @@ apiClient.interceptors.response.use(
         error.response.status === 408 // 请求超时
       )
     )
-    
+
     if (shouldRetry) {
       config.__retryCount += 1
-      
+
       // 等待重试延迟
       const delay = config.retryDelay || 1000
       await new Promise(resolve => setTimeout(resolve, delay * config.__retryCount))
-      
+
       // 重新发送请求
       return apiClient(config)
     }
-    
+
     // 处理网络错误
     if (!error.response) {
       error.code = 'NETWORK_ERROR'
@@ -83,7 +83,7 @@ apiClient.interceptors.response.use(
       // 处理HTTP错误状态码
       const status = error.response.status
       const data = error.response.data
-      
+
       switch (status) {
         case 401:
           error.message = '登录已过期，请重新登录'
@@ -93,7 +93,7 @@ apiClient.interceptors.response.use(
             import('@/store/auth').then(({ useAuthStore }) => {
               useAuthStore.getState().logout()
             })
-            
+
             // 触发自定义事件，让组件处理路由跳转
             window.dispatchEvent(new CustomEvent('auth:logout'))
           }
@@ -119,7 +119,7 @@ apiClient.interceptors.response.use(
           error.message = data?.detail?.error || data?.message || error.message || '请求失败'
       }
     }
-    
+
     return Promise.reject(error)
   }
 )
@@ -352,7 +352,7 @@ export interface UpdateDeviceRequest {
   protocol?: string
   ip_address?: string
   port?: number
-  addresses?: string
+  addresses?: any[] | string
   group_id?: number | null
   is_active?: boolean
   description?: string

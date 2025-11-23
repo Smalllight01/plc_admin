@@ -1,7 +1,7 @@
 "use client"
 import { create } from "zustand"
 
-export type WidgetType = "value" | "chart" | "gauge" | "text" | "image"
+export type WidgetType = "value" | "chart" | "gauge" | "text" | "image" | "status" | "switch"
 
 export interface Position {
   x: number
@@ -15,6 +15,10 @@ export interface WidgetStyle {
   color?: string
   border?: string
   fontSize?: number
+  borderRadius?: number
+  opacity?: number
+  zIndex?: number
+  boxShadow?: string
 }
 
 export interface DataBinding {
@@ -35,7 +39,7 @@ export interface Widget {
   type: WidgetType
   position: Position
   style?: WidgetStyle
-  dataBindingId?: string
+  binding?: DataBinding
   text?: string
 }
 
@@ -44,7 +48,6 @@ export interface Screen {
   slug: string
   name: string
   widgets: Widget[]
-  bindings: DataBinding[]
   createdAt?: number
   updatedAt?: number
 }
@@ -56,8 +59,6 @@ interface DesignerState {
   updateWidget: (id: string, patch: Partial<Widget>) => void
   removeWidget: (id: string) => void
   selectWidget: (id?: string) => void
-  upsertBinding: (binding: DataBinding) => void
-  bindWidget: (id: string, bindingId: string) => void
   setScreenMeta: (meta: Partial<Pick<Screen, "name" | "slug">>) => void
   newScreen: (name?: string) => void
   saveToLocal: () => void
@@ -73,7 +74,6 @@ export const useDesignerStore = create<DesignerState>((set, get) => ({
     slug: "untitled",
     name: "未命名大屏",
     widgets: [],
-    bindings: [],
     createdAt: Date.now(),
     updatedAt: Date.now(),
   },
@@ -114,31 +114,6 @@ export const useDesignerStore = create<DesignerState>((set, get) => ({
     })
   },
   selectWidget: (id) => set({ selectedId: id }),
-  upsertBinding: (binding) => {
-    const cur = get().current
-    if (!cur) return
-    const exists = cur.bindings.some((b) => b.id === binding.id)
-    set({
-      current: {
-        ...cur,
-        bindings: exists
-          ? cur.bindings.map((b) => (b.id === binding.id ? { ...b, ...binding } : b))
-          : [...cur.bindings, binding],
-        updatedAt: Date.now(),
-      },
-    })
-  },
-  bindWidget: (id, bindingId) => {
-    const cur = get().current
-    if (!cur) return
-    set({
-      current: {
-        ...cur,
-        widgets: cur.widgets.map((w) => (w.id === id ? { ...w, dataBindingId: bindingId } : w)),
-        updatedAt: Date.now(),
-      },
-    })
-  },
   setScreenMeta: (meta) => {
     const cur = get().current
     if (!cur) return
@@ -151,7 +126,6 @@ export const useDesignerStore = create<DesignerState>((set, get) => ({
         slug: "untitled",
         name: name ?? "未命名大屏",
         widgets: [],
-        bindings: [],
         createdAt: Date.now(),
         updatedAt: Date.now(),
       },

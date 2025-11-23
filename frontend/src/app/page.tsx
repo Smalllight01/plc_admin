@@ -51,10 +51,6 @@ import { Switch } from '@/components/ui/switch'
  * 优化后的仪表板页面组件
  * 聚焦系统监控和关键指标
  */
-/**
- * DashboardPage 仪表板页面
- * 布局调整：三个图表并排；移除快速操作；系统状态加长
- */
 export default function DashboardPage() {
   const [stats, setStats] = useState({
     total_devices: 0,
@@ -378,7 +374,7 @@ export default function DashboardPage() {
             <Button
               onClick={loadDashboardData}
               disabled={isLoading}
-              variant="ghost"
+              variant="glass-ghost"
               size="icon"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -390,13 +386,13 @@ export default function DashboardPage() {
       {/* 核心指标卡片 - Novara风格 */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* 设备总数 */}
-        <Card className="p-4 hover:scale-[1.02] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_0.6s_both]">
+        <Card className="p-4 hover:scale-[1.02] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_0.6s_both] glass-card">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-white/70 font-medium">设备总数</p>
               <p className="text-3xl font-bold text-white mt-1">
                 {isLoading ? (
-                  <div className="h-8 w-16 loading-skeleton"></div>
+                  <div className="h-8 w-16 animate-pulse bg-white/10 rounded"></div>
                 ) : (
                   stats.total_devices
                 )}
@@ -410,13 +406,13 @@ export default function DashboardPage() {
         </Card>
 
         {/* 在线设备 */}
-        <Card className="p-4 hover:scale-[1.02] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_0.7s_both]">
+        <Card className="p-4 hover:scale-[1.02] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_0.7s_both] glass-card">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-white/70 font-medium">在线设备</p>
               <p className="text-3xl font-bold text-emerald-400 mt-1">
                 {isLoading ? (
-                  <div className="h-8 w-16 loading-skeleton"></div>
+                  <div className="h-8 w-16 animate-pulse bg-white/10 rounded"></div>
                 ) : (
                   stats.online_devices
                 )}
@@ -430,13 +426,13 @@ export default function DashboardPage() {
         </Card>
 
         {/* 数据采集率 */}
-        <Card className="p-4 hover:scale-[1.02] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_0.8s_both]">
+        <Card className="p-4 hover:scale-[1.02] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_0.8s_both] glass-card">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-white/70 font-medium">数据采集率</p>
               <p className="text-3xl font-bold text-cyan-400 mt-1">
                 {isLoading ? (
-                  <div className="h-8 w-16 loading-skeleton"></div>
+                  <div className="h-8 w-16 animate-pulse bg-white/10 rounded"></div>
                 ) : (
                   stats.data_points_last_hour.toLocaleString()
                 )}
@@ -450,48 +446,43 @@ export default function DashboardPage() {
         </Card>
 
         {/* 系统健康度 */}
-        <Card className="p-4 hover:scale-[1.02] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_0.9s_both]">
+        <Card className="p-4 hover:scale-[1.02] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_0.9s_both] glass-card">
           <div className="flex items-center justify-between">
             <div className="flex-1">
               <p className="text-sm text-white/70 font-medium">系统健康度</p>
               <div className="flex items-center gap-2 mt-1">
-                <p className={`text-3xl font-bold ${
-                  healthScore >= 90 ? 'text-emerald-400' :
-                  healthScore >= 70 ? 'text-amber-400' : 'text-red-400'
-                }`}>
+                <p className={`text-3xl font-bold ${healthScore >= 90 ? 'text-emerald-400' :
+                    healthScore >= 70 ? 'text-amber-400' : 'text-red-400'
+                  }`}>
                   {isLoading ? (
-                    <div className="h-8 w-16 loading-skeleton"></div>
+                    <div className="h-8 w-16 animate-pulse bg-white/10 rounded"></div>
                   ) : (
                     healthScore
                   )}
                 </p>
-                <div className={`px-2 py-1 rounded-full text-xs font-medium ${
-                  healthScore >= 90 ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30' :
-                  healthScore >= 70 ? 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/30' :
-                  'bg-red-500/20 text-red-300 ring-1 ring-red-500/30'
-                }`}>
+                <div className={`px-2 py-1 rounded-full text-xs font-medium ${healthScore >= 90 ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/30' :
+                    healthScore >= 70 ? 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/30' :
+                      'bg-red-500/20 text-red-300 ring-1 ring-red-500/30'
+                  }`}>
                   {healthStatus.label}
                 </div>
               </div>
               <div className="mt-2 h-1.5 bg-white/10 rounded-full overflow-hidden">
                 <div
-                  className={`h-full transition-all duration-500 ${
-                    healthScore >= 90 ? 'bg-emerald-400' :
-                    healthScore >= 70 ? 'bg-amber-400' : 'bg-red-400'
-                  }`}
+                  className={`h-full transition-all duration-500 ${healthScore >= 90 ? 'bg-emerald-400' :
+                      healthScore >= 70 ? 'bg-amber-400' : 'bg-red-400'
+                    }`}
                   style={{ width: `${healthScore}%` }}
                 ></div>
               </div>
             </div>
-            <div className={`p-2 rounded-xl ml-2 ${
-              healthScore >= 90 ? 'bg-emerald-500/20 ring-1 ring-emerald-500/30' :
-              healthScore >= 70 ? 'bg-amber-500/20 ring-1 ring-amber-500/30' :
-              'bg-red-500/20 ring-1 ring-red-500/30'
-            }`}>
-              <HealthIcon className={`w-5 h-5 ${
-                healthScore >= 90 ? 'text-emerald-400' :
-                healthScore >= 70 ? 'text-amber-400' : 'text-red-400'
-              }`} />
+            <div className={`p-2 rounded-xl ml-2 ${healthScore >= 90 ? 'bg-emerald-500/20 ring-1 ring-emerald-500/30' :
+                healthScore >= 70 ? 'bg-amber-500/20 ring-1 ring-amber-500/30' :
+                  'bg-red-500/20 ring-1 ring-red-500/30'
+              }`}>
+              <HealthIcon className={`w-5 h-5 ${healthScore >= 90 ? 'text-emerald-400' :
+                  healthScore >= 70 ? 'text-amber-400' : 'text-red-400'
+                }`} />
             </div>
           </div>
         </Card>
@@ -500,7 +491,7 @@ export default function DashboardPage() {
       {/* 监控图表区域 - Novara风格（三个图表并排） */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* 设备状态分布 */}
-        <Card className="p-6 hover:scale-[1.01] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_1.0s_both]">
+        <Card className="p-6 hover:scale-[1.01] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_1.0s_both] glass-card">
           <CardHeader className="flex flex-row items-center gap-2 p-0 mb-4">
             <Activity className="w-5 h-5 text-emerald-400" />
             <CardTitle className="text-lg font-semibold text-white">设备状态分布</CardTitle>
@@ -544,7 +535,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* 数据采集趋势 */}
-        <Card className="p-6 hover:scale-[1.01] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_1.1s_both]">
+        <Card className="p-6 hover:scale-[1.01] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_1.1s_both] glass-card">
           <CardHeader className="flex flex-row items-center gap-2 p-0 mb-4">
             <TrendingUp className="w-5 h-5 text-emerald-400" />
             <CardTitle className="text-lg font-semibold text-white">
@@ -567,11 +558,11 @@ export default function DashboardPage() {
                 <SelectTrigger className="bg-white/5 border-white/10 text-white">
                   <SelectValue placeholder="选择时间范围" />
                 </SelectTrigger>
-                <SelectContent className="bg-zinc-900 text-white border-white/10">
-                  <SelectItem value="1h">近1小时</SelectItem>
-                  <SelectItem value="24h">近24小时</SelectItem>
-                  <SelectItem value="7d">近7天</SelectItem>
-                  <SelectItem value="30d">近30天</SelectItem>
+                <SelectContent className="glass-panel border border-white/10">
+                  <SelectItem value="1h" className="text-white focus:bg-white/10 focus:text-white">近1小时</SelectItem>
+                  <SelectItem value="24h" className="text-white focus:bg-white/10 focus:text-white">近24小时</SelectItem>
+                  <SelectItem value="7d" className="text-white focus:bg-white/10 focus:text-white">近7天</SelectItem>
+                  <SelectItem value="30d" className="text-white focus:bg-white/10 focus:text-white">近30天</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -614,7 +605,7 @@ export default function DashboardPage() {
           </div>
         </Card>
         {/* 异常类型分布 */}
-        <Card className="p-6 hover:scale-[1.01] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_1.2s_both]">
+        <Card className="p-6 hover:scale-[1.01] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_1.2s_both] glass-card">
           <CardHeader className="flex flex-row items-center gap-2 p-0 mb-4">
             <AlertTriangle className="w-5 h-5 text-emerald-400" />
             <CardTitle className="text-lg font-semibold text-white">异常类型分布</CardTitle>
@@ -640,105 +631,26 @@ export default function DashboardPage() {
             </ResponsiveContainer>
           </div>
         </Card>
-      </div>
-
-      {/* 异常类型分布和快速操作 - 已移除（隐藏整块） */}
-      <div className="hidden">
-        {/* 异常类型分布 */}
-        <Card className="lg:col-span-2 p-6 hover:scale-[1.01] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_1.2s_both]">
-          <CardHeader className="flex flex-row items-center gap-2 p-0 mb-4">
-            <AlertTriangle className="w-5 h-5 text-emerald-400" />
-            <CardTitle className="text-lg font-semibold text-white">异常类型分布</CardTitle>
-          </CardHeader>
-          <CardDescription className="text-sm text-white/60 mb-6">最近时段异常类型分布</CardDescription>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={anomalyTypeData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.1)" />
-                <XAxis dataKey="type" stroke="rgba(255, 255, 255, 0.6)" />
-                <YAxis stroke="rgba(255, 255, 255, 0.6)" />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'rgba(39, 39, 42, 0.95)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    borderRadius: '8px',
-                    backdropFilter: 'blur(10px)'
-                  }}
-                  labelStyle={{ color: '#fff' }}
-                />
-                <Bar dataKey="count" fill="#ef4444" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-
-        {/* 快速操作面板 */}
-        <Card className="p-6 hover:scale-[1.01] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_1.3s_both]">
-          <CardHeader className="flex flex-row items-center gap-2 p-0 mb-4">
-            <Zap className="w-5 h-5 text-emerald-400" />
-            <CardTitle className="text-lg font-semibold text-white">快速操作</CardTitle>
-          </CardHeader>
-          <CardDescription className="text-sm text-white/60 mb-6">常用系统操作</CardDescription>
-          <div className="space-y-3">
-            <Link href="/statistics" className="block">
-              <Button variant="glass-secondary" size="default" className="w-full justify-start">
-                <BarChart3 className="w-4 h-4 mr-2" />
-                数据统计分析
-              </Button>
-            </Link>
-
-            <Link href="/devices" className="block">
-              <Button variant="glass-secondary" size="default" className="w-full justify-start">
-                <HardDrive className="w-4 h-4 mr-2" />
-                设备管理
-              </Button>
-            </Link>
-
-            <Link href="/realtime" className="block">
-              <Button variant="glass-secondary" size="default" className="w-full justify-start">
-                <Activity className="w-4 h-4 mr-2" />
-                实时监控
-              </Button>
-            </Link>
-
-            <Link href="/anomalies" className="block">
-              <Button variant="glass-secondary" size="default" className="w-full justify-start">
-                <AlertTriangle className="w-4 h-4 mr-2" />
-                异常处理
-              </Button>
-            </Link>
-
-            <Link href="/settings" className="block">
-              <Button variant="glass-secondary" size="default" className="w-full justify-start">
-                <Settings className="w-4 h-4 mr-2" />
-                系统设置
-              </Button>
-            </Link>
-          </div>
-        </Card>
-
       </div>
 
       {/* 实时动态信息栏 - Novara风格（系统状态拉长） */}
-      <Card className="p-8 min-h-[140px] hover:scale-[1.01] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_1.4s_both]">
+      <Card className="p-8 min-h-[140px] hover:scale-[1.01] transition-all duration-300 animate-[fadeInUp_0.6s_ease-out_1.4s_both] glass-card">
         <CardHeader className="flex flex-row items-center gap-2 p-0 mb-6">
           <Activity className="w-5 h-5 text-emerald-400" />
           <CardTitle className="text-lg font-semibold text-white">系统状态</CardTitle>
         </CardHeader>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="flex items-center gap-3">
-            <div className={`w-3 h-3 rounded-full ${
-              stats.anomalies_today === 0 ? 'bg-emerald-500' : 'bg-red-500'
-            } animate-pulse`}></div>
+            <div className={`w-3 h-3 rounded-full ${stats.anomalies_today === 0 ? 'bg-emerald-500' : 'bg-red-500'
+              } animate-pulse`}></div>
             <span className="text-sm text-white/80">
               今日异常: {stats.anomalies_today} 条
             </span>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className={`w-3 h-3 rounded-full ${
-              stats.avg_response_time > 0 && stats.avg_response_time < 500 ? 'bg-emerald-500' : 'bg-amber-500'
-            } animate-pulse`}></div>
+            <div className={`w-3 h-3 rounded-full ${stats.avg_response_time > 0 && stats.avg_response_time < 500 ? 'bg-emerald-500' : 'bg-amber-500'
+              } animate-pulse`}></div>
             <span className="text-sm text-white/80">
               平均响应时间: {stats.avg_response_time.toFixed(0)}ms
             </span>
@@ -750,8 +662,8 @@ export default function DashboardPage() {
               系统运行正常
             </span>
           </div>
-        
-      </div>
+
+        </div>
       </Card>
     </div>
   )

@@ -76,7 +76,7 @@ export default function HistoryPage() {
   const [historyData, setHistoryData] = useState<HistoryData[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [isInitialized, setIsInitialized] = useState(false)
-  
+
   // 筛选条件状态
   const [selectedGroupId, setSelectedGroupId] = useState<string>('all')
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null)
@@ -86,19 +86,19 @@ export default function HistoryPage() {
   const [endTime, setEndTime] = useState<string>('')
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined)
   const [isDatePopoverOpen, setIsDatePopoverOpen] = useState(false)
-  
+
   // 图表数据状态
   const [chartData, setChartData] = useState<ChartDataPoint[]>([])
   const [dataKeys, setDataKeys] = useState<string[]>([])
   const [addressMapping, setAddressMapping] = useState<AddressMapping>({})
-  
+
   // 滑动窗口状态
   const [windowSize, setWindowSize] = useState(1000) // 固定渲染的数据点数量
   const [windowStart, setWindowStart] = useState(0) // 当前窗口起始位置
   const [allHistoryData, setAllHistoryData] = useState<HistoryData[]>([]) // 存储所有历史数据
   // Toast 初始化
   const { toast } = useToast()
-  
+
   /**
    * 格式化 datetime-local 字符串为易读文本
    * @param value datetime-local 字符串（例如 2024-10-31T12:00）
@@ -110,7 +110,7 @@ export default function HistoryPage() {
     if (isNaN(d.getTime())) return value
     return format(d, 'yyyy-MM-dd HH:mm')
   }
-  
+
   /**
    * 处理日历范围选择，映射到 startTime/endTime
    * - 起始日期设置为 00:00，结束日期设置为 23:59
@@ -126,7 +126,7 @@ export default function HistoryPage() {
       setEndTime(endStr)
     }
   }, [])
-  
+
 
 
   /**
@@ -137,7 +137,7 @@ export default function HistoryPage() {
    */
   const initializeData = async () => {
     if (isInitialized) return
-    
+
     try {
       console.log('开始初始化数据...')
       const [groupsData, devicesData] = await Promise.all([
@@ -146,14 +146,14 @@ export default function HistoryPage() {
       ])
       console.log('获取到的分组数据:', groupsData)
       console.log('获取到的设备数据:', devicesData)
-      
+
       // 正确提取数据字段
       const groups = groupsData?.data || []
       const devices = devicesData?.data || []
-      
+
       console.log('提取的分组数据:', groups)
       console.log('提取的设备数据:', devices)
-      
+
       setGroups(Array.isArray(groups) ? groups : [])
       setDevices(Array.isArray(devices) ? devices : [])
       setIsInitialized(true)
@@ -186,7 +186,7 @@ export default function HistoryPage() {
   const processChartData = (data: HistoryData[]) => {
     console.log('processChartData 开始处理数据:', data.length, '条记录')
     //console.log('原始数据样本:', data)
-    
+
     if (data.length === 0) {
       console.log('数据为空，清空图表')
       return {
@@ -195,7 +195,7 @@ export default function HistoryPage() {
         addressMapping: {}
       }
     }
-    
+
 
 
     // 按时间分组数据
@@ -215,7 +215,7 @@ export default function HistoryPage() {
       if (!timeGroups[timeKey]) {
         timeGroups[timeKey] = {}
       }
-      
+
       // 计算存储格式地址作为键，确保唯一性
       // 优先使用数据本身的 station_id 与 address 组合，而不是 originalAddress
       const stationFromOriginal = item.originalAddress?.match(/_s(\d+)$/)?.[1]
@@ -270,7 +270,7 @@ export default function HistoryPage() {
 
       const displayName = `${deviceName} - ${addressName}${stationDisplay}`
       newAddressMapping[displayAddress] = displayName
-      
+
       // // 调试日志：检查地址配置
       // if (!addr) {
       //   console.warn(`未找到地址配置: ${item.address}, 当前设备地址列表:`, deviceAddresses)
@@ -319,7 +319,7 @@ export default function HistoryPage() {
    */
   const handleQuery = async () => {
     await initializeData()
-    
+
     if (!selectedDevice) {
       toast({ title: '未选择设备', description: '请先选择设备后再查询。' })
       return
@@ -329,7 +329,7 @@ export default function HistoryPage() {
       toast({ title: '未选择地址', description: '请至少选择一个地址后再查询。' })
       return
     }
-    
+
     setIsLoading(true)
     try {
       // 重置状态
@@ -390,28 +390,28 @@ export default function HistoryPage() {
           console.log(`地址 ${address} 无数据`)
         }
       }
-      
+
       // 按时间排序
       allData.sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime())
-      
+
       //console.log('合并后总数据量:', allData.length, '条')
       //console.log('合并数据样本:', allData.slice(0, 5))
-      
+
       // 存储所有数据
       setAllHistoryData(allData)
-      
+
       // 设置初始窗口数据
       const initialWindowData = allData.slice(0, windowSize)
       //console.log('初始窗口数据量:', initialWindowData.length, '条')
       //console.log('窗口数据样本:', initialWindowData.slice(0, 3))
       setHistoryData(initialWindowData)
-      
+
       // 处理图表数据
       const processed = processChartData(initialWindowData)
       setChartData(processed.chartData)
       setDataKeys(processed.dataKeys)
       setAddressMapping(processed.addressMapping)
-      
+
     } catch (error) {
       console.error('查询历史数据失败:', error)
       setHistoryData([])
@@ -422,7 +422,7 @@ export default function HistoryPage() {
       setIsLoading(false)
     }
   }
-  
+
 
 
   /**
@@ -437,10 +437,10 @@ export default function HistoryPage() {
       const device = devices.find(d => d.id === deviceId)
       if (device && device.addresses) {
         // 解析addresses字段（JSON格式）
-        const addresses = typeof device.addresses === 'string' 
-          ? JSON.parse(device.addresses) 
+        const addresses = typeof device.addresses === 'string'
+          ? JSON.parse(device.addresses)
           : device.addresses
-        
+
         // 转换为DeviceAddress格式，并生成存储格式的地址列表
         const deviceAddressList: DeviceAddress[] = []
         const storageAddresses: string[] = []
@@ -481,9 +481,9 @@ export default function HistoryPage() {
         })
 
         console.log('设备地址列表（存储格式）:', storageAddresses)
-        
+
         setDeviceAddresses(deviceAddressList)
-        
+
         // 更新地址映射 - 直接使用存储格式
         const mapping: AddressMapping = {}
         const deviceName = device.name || '未知设备'
@@ -504,8 +504,8 @@ export default function HistoryPage() {
       }
     } catch (error) {
       console.error('解析设备地址失败:', error)
-       console.error('获取设备地址失败')
-       setDeviceAddresses([])
+      console.error('获取设备地址失败')
+      setDeviceAddresses([])
     }
   }
 
@@ -539,18 +539,18 @@ export default function HistoryPage() {
    */
   const updateWindowData = useCallback(() => {
     if (allHistoryData.length === 0) return
-    
+
     const endIndex = Math.min(windowStart + windowSize, allHistoryData.length)
     const windowData = allHistoryData.slice(windowStart, endIndex)
-    
+
     setHistoryData(windowData)
-    
+
     // 重新处理图表数据
     const processed = processChartData(windowData)
     setChartData(processed.chartData)
     setDataKeys(processed.dataKeys)
     setAddressMapping(processed.addressMapping)
-    
+
   }, [allHistoryData, windowStart, windowSize])
 
   // 监听窗口位置和大小变化
@@ -598,7 +598,7 @@ export default function HistoryPage() {
    */
   const handleAddDevice = (deviceId: string) => {
     if (deviceId === 'all') return
-    
+
     const device = getFilteredDevices().find(d => d.id === parseInt(deviceId))
     if (device) {
       setSelectedDevice(device)
@@ -709,49 +709,50 @@ export default function HistoryPage() {
   const filteredDevices = getFilteredDevices()
 
   return (
-        <div className="w-full max-w-none p-4 sm:p-6 lg:p-8 space-y-6 animate-[fadeInUp_0.8s_ease-out_0.3s_both]">
-          <Toaster />
-          {/* 页面标题 - Novara风格 */}
-          <div className="animate-[fadeInUp_0.6s_ease-out_0.5s_both]">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h1 className="text-2xl md:text-3xl tracking-tight text-white">历史数据查询</h1>
-                <p className="text-sm md:text-base text-white/70 font-medium mt-1">查看和分析设备历史数据趋势</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <Button
-                  onClick={handleQuery}
-                  disabled={isLoading || !selectedDevice || selectedAddresses.length === 0}
-                  size="lg"
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors"
-                >
-                  {isLoading ? (
-                    <Loader2 className="h-4 w-4 lg:h-5 lg:w-5 mr-2 animate-spin" />
-                  ) : (
-                    <RefreshCw className="h-4 w-4 lg:h-5 lg:w-5 mr-2" />
-                  )}
-                  <span className="hidden sm:inline">查询数据</span>
-                  <span className="sm:hidden">查询</span>
-                </Button>
-                <Button
-                  onClick={handleExport}
-                  disabled={historyData.length === 0}
-                  size="lg"
-                  variant="glass"
-                  className="font-semibold"
-                >
-                  <Download className="h-4 w-4 lg:h-5 lg:w-5 mr-2" />
-                  <span className="hidden sm:inline">导出CSV</span>
-                  <span className="sm:hidden">导出</span>
-                </Button>
-              </div>
-            </div>
+    <div className="w-full max-w-none p-4 sm:p-6 lg:p-8 space-y-6 animate-[fadeInUp_0.8s_ease-out_0.3s_both]">
+      <Toaster />
+      {/* 页面标题 - Novara风格 */}
+      <div className="animate-[fadeInUp_0.6s_ease-out_0.5s_both]">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl md:text-3xl tracking-tight text-white">历史数据查询</h1>
+            <p className="text-sm md:text-base text-white/70 font-medium mt-1">查看和分析设备历史数据趋势</p>
           </div>
+          <div className="flex items-center gap-3">
+            <Button
+              onClick={handleQuery}
+              disabled={isLoading || !selectedDevice || selectedAddresses.length === 0}
+              variant="glass-primary"
+              size="lg"
+              className="font-semibold"
+            >
+              {isLoading ? (
+                <Loader2 className="h-4 w-4 lg:h-5 lg:w-5 mr-2 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4 lg:h-5 lg:w-5 mr-2" />
+              )}
+              <span className="hidden sm:inline">查询数据</span>
+              <span className="sm:hidden">查询</span>
+            </Button>
+            <Button
+              onClick={handleExport}
+              disabled={historyData.length === 0}
+              size="lg"
+              variant="glass"
+              className="font-semibold"
+            >
+              <Download className="h-4 w-4 lg:h-5 lg:w-5 mr-2" />
+              <span className="hidden sm:inline">导出CSV</span>
+              <span className="sm:hidden">导出</span>
+            </Button>
+          </div>
+        </div>
+      </div>
 
-          <div className="space-y-6">
+      <div className="space-y-6">
 
-          {/* 筛选条件 - 玻璃拟态风格 */}
-          <div className="mt-0">
+        {/* 筛选条件 - 玻璃拟态风格 */}
+        <div className="mt-0">
           <div className="glass-card p-6 animate-[fadeInUp_0.8s_ease-out_0.4s_both]">
             <div className="flex items-center gap-3 mb-6">
               <div className="p-3 rounded-xl bg-accent/20 backdrop-blur ring-1 ring-accent/30 animate-[fadeInDown_0.6s_ease-out_0.5s_both]">
@@ -765,10 +766,10 @@ export default function HistoryPage() {
               <div className="space-y-3 animate-[fadeInLeft_0.6s_ease-out_0.7s_both]">
                 <Label htmlFor="group-select" className="text-sm font-medium text-white/80">分组</Label>
                 <Select value={selectedGroupId} onValueChange={setSelectedGroupId}>
-                  <SelectTrigger className="glass-surface-light border-0 text-white">
+                  <SelectTrigger className="glass border-0 text-white">
                     <SelectValue placeholder="选择分组" />
                   </SelectTrigger>
-                  <SelectContent className="glass-surface border-0 text-white max-h-[60vh]">
+                  <SelectContent className="glass-panel border-0 text-white max-h-[60vh]">
                     <ScrollArea className="max-h-[50vh]">
                       <div className="pr-2">
                         <SelectItem value="all">全部分组</SelectItem>
@@ -800,10 +801,10 @@ export default function HistoryPage() {
                     setDeviceAddresses([])
                   }
                 }}>
-                  <SelectTrigger className="glass-surface-light border-0 text-white">
+                  <SelectTrigger className="glass border-0 text-white">
                     <SelectValue placeholder="选择设备" />
                   </SelectTrigger>
-                  <SelectContent className="glass-surface border-0 text-white max-h-[60vh]">
+                  <SelectContent className="glass-panel border-0 text-white max-h-[60vh]">
                     <ScrollArea className="max-h-[50vh]">
                       <div className="pr-2">
                         {getFilteredDevices().map(device => (
@@ -836,14 +837,14 @@ export default function HistoryPage() {
                       }
                     }
                   }}>
-                    <SelectTrigger className="glass-surface-light border-0 text-white">
+                    <SelectTrigger className="glass border-0 text-white">
                       <SelectValue placeholder={
                         selectedAddresses.length > 0
                           ? `已选择 ${selectedAddresses.length} 个地址`
                           : "选择地址"
                       } />
                     </SelectTrigger>
-                    <SelectContent className="glass-surface border-0 text-white max-h-[60vh]">
+                    <SelectContent className="glass-panel border-0 text-white max-h-[60vh]">
                       <SelectItem value="select-all">✓ 全选所有地址</SelectItem>
                       <SelectItem value="clear-all">✗ 清空选择</SelectItem>
                       <div className="border-t border-white/20 my-1"></div>
@@ -880,7 +881,7 @@ export default function HistoryPage() {
                     </SelectContent>
                   </Select>
                 ) : (
-                  <div className="glass-surface-light rounded-xl p-4 text-center">
+                  <div className="glass rounded-xl p-4 text-center">
                     <div className="text-sm text-white/60">
                       {selectedDevice ? '该设备暂无可用地址' : '请先选择设备'}
                     </div>
@@ -893,14 +894,14 @@ export default function HistoryPage() {
                 <Label className="text-sm font-medium text-white/80">时间范围</Label>
                 <Popover open={isDatePopoverOpen} onOpenChange={setIsDatePopoverOpen}>
                   <PopoverTrigger asChild>
-                    <Button variant="glass" className="w-full justify-start glass-surface-light border-0 text-white">
+                    <Button variant="glass" className="w-full justify-start glass border-0 text-white">
                       <CalendarIcon className="h-4 w-4 mr-2" />
                       {startTime && endTime
                         ? `${formatDateTime(startTime)} - ${formatDateTime(endTime)}`
                         : '选择时间范围'}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-[320px] sm:w-[420px]">
+                  <PopoverContent className="w-[320px] sm:w-[420px] glass-panel border-0">
                     <div className="space-y-4">
                       <Calendar
                         mode="range"
@@ -947,7 +948,7 @@ export default function HistoryPage() {
                 <div>
                   <Label className="text-sm font-medium text-white/80">已选设备</Label>
                   <div className="flex flex-wrap gap-3 mt-3">
-                    <div className="glass-card-light px-4 py-2 flex items-center gap-2">
+                    <div className="glass-card px-4 py-2 flex items-center gap-2">
                       <Monitor className="h-4 w-4 text-accent" />
                       <span className="font-medium text-white">{selectedDevice.name}</span>
                       <Button
@@ -967,7 +968,7 @@ export default function HistoryPage() {
                       {selectedAddresses.map(address => {
                         const addr = deviceAddresses.find(a => a.address === address)
                         return (
-                          <div key={address} className="glass-surface-light px-3 py-1 rounded-lg">
+                          <div key={address} className="glass px-3 py-1 rounded-lg">
                             <div className="flex items-center gap-2">
                               <MapPin className="h-3 w-3 text-accent" />
                               <span className="text-sm text-white">{addr?.name || address}</span>
@@ -981,10 +982,10 @@ export default function HistoryPage() {
               </div>
             )}
           </div>
-          </div>
+        </div>
 
-          {/* 数据统计 - 玻璃拟态风格 */}
-          <div className="mt-0 space-y-6">
+        {/* 数据统计 - 玻璃拟态风格 */}
+        <div className="mt-0 space-y-6">
           {historyData.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
               {/* 当前数据统计 */}
@@ -1052,15 +1053,15 @@ export default function HistoryPage() {
                     <MapPin className="h-5 w-5 text-purple-400" />
                   </div>
                 </div>
-                  <div className="space-y-2">
-                    <div className="text-2xl font-bold text-purple-400 group-hover:scale-105 transition-transform">
+                <div className="space-y-2">
+                  <div className="text-2xl font-bold text-purple-400 group-hover:scale-105 transition-transform">
                     {dataKeys.length}
-                    </div>
-                    <p className="text-sm text-white/70">
-                      当前窗口内唯一地址数量
-                    </p>
                   </div>
+                  <p className="text-sm text-white/70">
+                    当前窗口内唯一地址数量
+                  </p>
                 </div>
+              </div>
 
               {/* 最新数据时间 */}
               <div className="glass-card p-6 hover:scale-105 transition-all duration-300 group animate-[fadeInUp_0.6s_ease-out_1.7s_both]">
@@ -1105,10 +1106,10 @@ export default function HistoryPage() {
                   <div className="flex items-center gap-4">
                     <span className="text-sm font-medium text-white/80">显示数据点:</span>
                     <Select value={windowSize.toString()} onValueChange={handleWindowSizeChange}>
-                      <SelectTrigger className="w-24 h-10 glass-surface-light border-0 text-white">
+                      <SelectTrigger className="w-24 h-10 glass border-0 text-white">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="glass-surface border-0 text-white">
+                      <SelectContent className="glass-panel border-0 text-white">
                         <SelectItem value="500">500</SelectItem>
                         <SelectItem value="1000">1000</SelectItem>
                         <SelectItem value="2000">2000</SelectItem>
@@ -1253,15 +1254,15 @@ export default function HistoryPage() {
                   {!selectedDevice
                     ? '请先选择要查看的设备'
                     : selectedAddresses.length === 0
-                    ? '请选择要查看的地址'
-                    : '请设置筛选条件并点击"查询数据"按钮'
+                      ? '请选择要查看的地址'
+                      : '请设置筛选条件并点击"查询数据"按钮'
                   }
                 </p>
               </div>
             )}
           </div>
-          </div>
-          </div>
         </div>
+      </div>
+    </div>
   )
 }

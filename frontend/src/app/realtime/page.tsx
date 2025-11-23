@@ -53,46 +53,21 @@ import {
 } from 'lucide-react'
 
 /**
- * 设备状态徽章组件（shadcn Badge 版本）
+ * 设备状态徽章组件
  */
 function DeviceStatusBadge({ status, isConnected }: { status: string; isConnected: boolean }) {
-  if (!isConnected) {
-    return (
-      <Badge variant="destructive" className="flex items-center gap-1">
-        <WifiOff className="h-3 w-3" />
-        离线
-      </Badge>
-    )
-  }
-
-  switch (status) {
-    case 'online':
-      return (
-        <Badge variant="default" className="flex items-center gap-1">
-          <Signal className="h-3 w-3" />
-          在线
-        </Badge>
-      )
-    case 'error':
-      return (
-        <Badge variant="destructive" className="flex items-center gap-1">
-          <AlertTriangle className="h-3 w-3" />
-          错误
-        </Badge>
-      )
-    default:
-      return (
-        <Badge variant="secondary" className="flex items-center gap-1">
-          <Clock className="h-3 w-3" />
-          未知
-        </Badge>
-      )
-  }
+  const isOnline = isConnected && status === 'online'
+  return (
+    <Badge variant="glass" className={`${isOnline
+        ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+        : 'bg-red-500/20 text-red-400 border-red-500/30'
+      }`}>
+      <div className={`w-1.5 h-1.5 rounded-full mr-1.5 ${isOnline ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'}`} />
+      {isOnline ? '在线' : '离线'}
+    </Badge>
+  )
 }
 
-/**
- * 紧凑型设备卡片组件 - 优化版本
- */
 function CompactDeviceCard({ device, onClick }: { device: Device; onClick: () => void }) {
   const [realtimeData, setRealtimeData] = useState<any>(null)
 
@@ -129,9 +104,8 @@ function CompactDeviceCard({ device, onClick }: { device: Device; onClick: () =>
   const latestValue = realtimeData?.data?.[0]?.value
 
   return (
-    <div className={`glass-card rounded-2xl p-4 cursor-pointer transition-all duration-300 hover:scale-[1.02] animate-[fadeInUp_0.6s_ease-out_both] border-l-4 ${
-      isOnline ? 'border-l-emerald-500' : 'border-l-red-500'
-    }`} onClick={onClick}>
+    <div className={`glass-card rounded-2xl p-4 cursor-pointer transition-all duration-300 hover:scale-[1.02] animate-[fadeInUp_0.6s_ease-out_both] border-l-4 ${isOnline ? 'border-l-emerald-500' : 'border-l-red-500'
+      }`} onClick={onClick}>
       <div className="space-y-3">
         {/* 标题行 */}
         <div className="flex items-start justify-between">
@@ -391,8 +365,8 @@ export default function RealtimePage() {
     refetch: refetchDevices,
   } = useQuery({
     queryKey: ['devices', { search: searchTerm, group: groupFilter }],
-    queryFn: () => apiService.getDevices({ 
-      page: 1, 
+    queryFn: () => apiService.getDevices({
+      page: 1,
       page_size: 100,
       group_id: groupFilter !== 'all' ? parseInt(groupFilter) : undefined,
     }),
@@ -411,7 +385,7 @@ export default function RealtimePage() {
   // 过滤和排序设备
   const filteredAndSortedDevices = devices
     .filter((device: Device) => {
-      const matchesSearch = !searchTerm || 
+      const matchesSearch = !searchTerm ||
         device.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         device.ip_address.includes(searchTerm)
       return matchesSearch
@@ -473,337 +447,336 @@ export default function RealtimePage() {
 
   return (
     <div className="w-full max-w-none p-6 space-y-6">
-          {/* 页面标题 - Novara风格 */}
-          <div className="animate-[fadeInUp_0.6s_ease-out_0.5s_both]">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h1 className="text-2xl md:text-3xl tracking-tight text-white">实时数据监控</h1>
-                <p className="text-sm md:text-base text-white/70 font-medium mt-1">
-                  实时监控 {filteredAndSortedDevices.length} 台设备的运行状态
-                </p>
+      {/* 页面标题 - Novara风格 */}
+      <div className="animate-[fadeInUp_0.6s_ease-out_0.5s_both]">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl md:text-3xl tracking-tight text-white">实时数据监控</h1>
+            <p className="text-sm md:text-base text-white/70 font-medium mt-1">
+              实时监控 {filteredAndSortedDevices.length} 台设备的运行状态
+            </p>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <Switch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
+              <span className="text-sm text-white/80">{autoRefresh ? '自动刷新' : '手动模式'}</span>
+            </div>
+            <Button
+              variant="outline"
+              onClick={handleRefresh}
+              disabled={devicesLoading}
+              className="glass-btn border-white/10 hover:bg-white/10 text-white hover:text-white"
+            >
+              <RefreshCw className={`h-4 w-4 lg:h-5 lg:w-5 mr-2 ${devicesLoading ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">刷新数据</span>
+              <span className="sm:hidden">刷新</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* 工具栏 - Novara风格 */}
+      <div className="rounded-2xl glass-card p-4 animate-[fadeInUp_0.6s_ease-out_0.6s_both]">
+        <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
+          {/* 搜索和筛选 */}
+          <div className="flex flex-col sm:flex-row gap-4 flex-1">
+            <div className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-white/50" />
+                <Input
+                  placeholder="搜索设备名称、IP地址..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-12 h-12 bg-white/10 backdrop-blur border border-white/20 text-white placeholder:text-white/50 focus:bg-white/20 focus:border-white/30 transition-all duration-200"
+                />
               </div>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2">
-                  <Switch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
-                  <span className="text-sm text-white/80">{autoRefresh ? '自动刷新' : '手动模式'}</span>
-                </div>
-                <Button
-                  variant="outline"
-                  onClick={handleRefresh}
-                  disabled={devicesLoading}
-                  className="glass-btn border-white/10 hover:bg-white/10 text-white hover:text-white"
-                >
-                  <RefreshCw className={`h-4 w-4 lg:h-5 lg:w-5 mr-2 ${devicesLoading ? 'animate-spin' : ''}`} />
-                  <span className="hidden sm:inline">刷新数据</span>
-                  <span className="sm:hidden">刷新</span>
-                </Button>
-              </div>
+            </div>
+            <div className="w-full sm:w-56">
+              <Select value={groupFilter} onValueChange={setGroupFilter}>
+                <SelectTrigger className="h-12 bg-white/10 backdrop-blur border border-white/20 text-white focus:bg-white/20 focus:border-white/30">
+                  <Filter className="h-4 w-4 mr-2 text-white/50" />
+                  <SelectValue placeholder="选择分组" />
+                </SelectTrigger>
+                <SelectContent className="bg-surface backdrop-blur border border-white/10">
+                  <SelectItem value="all">📋 所有分组</SelectItem>
+                  {groups.map((group: Group) => (
+                    <SelectItem key={group.id} value={group.id.toString()}>
+                      📁 {group.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
-          {/* 工具栏 - Novara风格 */}
-          <div className="rounded-2xl glass-card p-4 animate-[fadeInUp_0.6s_ease-out_0.6s_both]">
-            <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
-              {/* 搜索和筛选 */}
-              <div className="flex flex-col sm:flex-row gap-4 flex-1">
-                <div className="flex-1">
-                  <div className="relative">
-                    <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-white/50" />
-                    <Input
-                      placeholder="搜索设备名称、IP地址..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-12 h-12 bg-white/10 backdrop-blur border border-white/20 text-white placeholder:text-white/50 focus:bg-white/20 focus:border-white/30 transition-all duration-200"
-                    />
+          {/* 排序和视图控制 */}
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <Select value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
+                <SelectTrigger className="w-36 h-11 glass-btn border-white/10 bg-white/5 text-white placeholder-white/40 focus:border-emerald-500/50">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="glass-surface border-white/10">
+                  <SelectItem value="name">📝 按名称</SelectItem>
+                  <SelectItem value="status">🔄 按状态</SelectItem>
+                  <SelectItem value="last_collect_time">⏰ 按更新时间</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Button
+                variant="glass"
+                size="sm"
+                onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+                className="h-11 px-3 border-white/10 hover:bg-white/10 text-white hover:text-white"
+              >
+                {sortOrder === 'asc' ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />}
+              </Button>
+            </div>
+
+            <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as 'card' | 'compact' | 'list')}>
+              <TabsList>
+                <TabsTrigger value="card" className="gap-2">
+                  <LayoutGrid className="h-4 w-4" />
+                  卡片
+                </TabsTrigger>
+                <TabsTrigger value="compact" className="gap-2">
+                  <Grid3X3 className="h-4 w-4" />
+                  紧凑
+                </TabsTrigger>
+                <TabsTrigger value="list" className="gap-2">
+                  <List className="h-4 w-4" />
+                  列表
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+        </div>
+      </div>
+
+      {/* 设备统计 - Novara风格 */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="glass-card rounded-3xl p-6 animate-[fadeInUp_0.6s_ease-out_0.5s_both]">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-blue-400">总设备数</p>
+              <p className="text-3xl font-bold text-white mt-1">{filteredAndSortedDevices.length}</p>
+              <p className="text-xs text-blue-400/60 mt-1">当前显示 {paginatedDevices.length} 台</p>
+            </div>
+            <div className="p-3 rounded-2xl bg-blue-500/20 backdrop-blur ring-1 ring-blue-500/30">
+              <Settings className="h-6 w-6 text-blue-400" />
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-card rounded-3xl p-6 animate-[fadeInUp_0.6s_ease-out_0.6s_both]">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-emerald-400">在线设备</p>
+              <p className="text-3xl font-bold text-white mt-1">
+                {filteredAndSortedDevices.filter((d: Device) => d.is_connected).length}
+              </p>
+              <p className="text-xs text-emerald-400/60 mt-1">
+                {filteredAndSortedDevices.length > 0 ?
+                  ((filteredAndSortedDevices.filter((d: Device) => d.is_connected).length / filteredAndSortedDevices.length) * 100).toFixed(0) : 0}% 在线率
+              </p>
+            </div>
+            <div className="p-3 rounded-2xl bg-emerald-500/20 backdrop-blur ring-1 ring-emerald-500/30">
+              <Signal className="h-6 w-6 text-emerald-400" />
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-card rounded-3xl p-6 animate-[fadeInUp_0.6s_ease-out_0.7s_both]">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-red-400">离线设备</p>
+              <p className="text-3xl font-bold text-white mt-1">
+                {filteredAndSortedDevices.filter((d: Device) => !d.is_connected).length}
+              </p>
+              <p className="text-xs text-red-400/60 mt-1">需要检查连接</p>
+            </div>
+            <div className="p-3 rounded-2xl bg-red-500/20 backdrop-blur ring-1 ring-red-500/30">
+              <WifiOff className="h-6 w-6 text-red-400" />
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-card rounded-3xl p-6 animate-[fadeInUp_0.6s_ease-out_0.8s_both]">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-amber-400">活跃设备</p>
+              <p className="text-3xl font-bold text-white mt-1">
+                {filteredAndSortedDevices.filter((d: Device) => d.is_active).length}
+              </p>
+              <p className="text-xs text-amber-400/60 mt-1">正在采集数据</p>
+            </div>
+            <div className="p-3 rounded-2xl bg-amber-500/20 backdrop-blur ring-1 ring-amber-500/30">
+              <Zap className="h-6 w-6 text-amber-400" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 设备显示区域 */}
+      {devicesLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Card key={i} className="border-0">
+              <CardHeader>
+                <Skeleton className="h-6 w-1/3" />
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-24 w-full" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : devicesError ? (
+        <Alert className="border-red-200/30">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>加载设备数据失败</AlertTitle>
+          <AlertDescription>
+            请检查网络或服务状态。
+            <Button variant="outline" size="sm" className="ml-3" onClick={handleRefresh}>重试</Button>
+          </AlertDescription>
+        </Alert>
+      ) : paginatedDevices.length === 0 ? (
+        <Alert>
+          <Eye className="h-4 w-4" />
+          <AlertTitle>没有找到匹配的设备</AlertTitle>
+          <AlertDescription>调整筛选条件或检查设备配置。</AlertDescription>
+        </Alert>
+      ) : (
+        <>
+          {/* 列表视图 */}
+          {viewMode === 'list' ? (
+            <div className="glass-card rounded-3xl overflow-hidden animate-[fadeIn_0.6s_ease-out_0.6s_both]">
+              <div className="divide-y divide-white/10">
+                {paginatedDevices.map((device: Device) => (
+                  <DeviceListRow
+                    key={device.id}
+                    device={device}
+                    onClick={() => handleDeviceClick(device)}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : (
+            /* 卡片视图和紧凑视图 */
+            <div className="space-y-6">
+              {Object.entries(devicesByGroup).map(([groupName, groupDevices]: [string, any]) => (
+                <div key={groupName} className="animate-[fadeIn_0.6s_ease-out_0.6s_both]">
+                  <div className="flex items-center gap-3 mb-6">
+                    <h2 className="text-xl font-bold text-white">{groupName}</h2>
+                    <Badge variant="secondary" className="glass-btn border-white/20 bg-white/10 text-white/80">
+                      {groupDevices.length} 台设备
+                    </Badge>
+                  </div>
+                  <div className={`grid gap-4 ${viewMode === 'card'
+                    ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
+                    : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6'
+                    }`}>
+                    {groupDevices.map((device: Device) => (
+                      viewMode === 'card' ? (
+                        <DeviceCard
+                          key={device.id}
+                          device={device}
+                          onClick={() => handleDeviceClick(device)}
+                        />
+                      ) : (
+                        <CompactDeviceCard
+                          key={device.id}
+                          device={device}
+                          onClick={() => handleDeviceClick(device)}
+                        />
+                      )
+                    ))}
                   </div>
                 </div>
-                <div className="w-full sm:w-56">
-                  <Select value={groupFilter} onValueChange={setGroupFilter}>
-                    <SelectTrigger className="h-12 bg-white/10 backdrop-blur border border-white/20 text-white focus:bg-white/20 focus:border-white/30">
-                      <Filter className="h-4 w-4 mr-2 text-white/50" />
-                      <SelectValue placeholder="选择分组" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-surface backdrop-blur border border-white/10">
-                      <SelectItem value="all">📋 所有分组</SelectItem>
-                      {groups.map((group: Group) => (
-                        <SelectItem key={group.id} value={group.id.toString()}>
-                          📁 {group.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
+              ))}
+            </div>
+          )}
 
-              {/* 排序和视图控制 */}
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <Select value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
-                    <SelectTrigger className="w-36 h-11 glass-btn border-white/10 bg-white/5 text-white placeholder-white/40 focus:border-emerald-500/50">
+          {/* 分页控件 */}
+          {totalPages > 1 && (
+            <div className="glass-card rounded-3xl p-6 animate-[fadeInUp_0.6s_ease-out_0.7s_both]">
+              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div className="flex items-center gap-3 text-sm text-white/60">
+                  <span>每页显示:</span>
+                  <Select value={pageSize.toString()} onValueChange={(value) => {
+                    setPageSize(parseInt(value))
+                    setCurrentPage(1)
+                  }}>
+                    <SelectTrigger className="w-20 glass-btn border-white/10 bg-white/5 text-white">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="glass-surface border-white/10">
-                      <SelectItem value="name">📝 按名称</SelectItem>
-                      <SelectItem value="status">🔄 按状态</SelectItem>
-                      <SelectItem value="last_collect_time">⏰ 按更新时间</SelectItem>
+                      <SelectItem value="12">12</SelectItem>
+                      <SelectItem value="24">24</SelectItem>
+                      <SelectItem value="48">48</SelectItem>
+                      <SelectItem value="96">96</SelectItem>
                     </SelectContent>
                   </Select>
+                  <span>共 {totalDevices} 台设备</span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="glass"
+                    size="sm"
+                    onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                    disabled={currentPage === 1}
+                    className="border-white/10 hover:bg-white/10 text-white hover:text-white"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    上一页
+                  </Button>
+
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                      let pageNum
+                      if (totalPages <= 5) {
+                        pageNum = i + 1
+                      } else if (currentPage <= 3) {
+                        pageNum = i + 1
+                      } else if (currentPage >= totalPages - 2) {
+                        pageNum = totalPages - 4 + i
+                      } else {
+                        pageNum = currentPage - 2 + i
+                      }
+
+                      return (
+                        <Button
+                          key={pageNum}
+                          variant={currentPage === pageNum ? 'default' : 'glass'}
+                          size="sm"
+                          onClick={() => setCurrentPage(pageNum)}
+                          className={`w-8 h-8 p-0 ${currentPage === pageNum ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'border-white/10 hover:bg-white/10 text-white hover:text-white'}`}
+                        >
+                          {pageNum}
+                        </Button>
+                      )
+                    })}
+                  </div>
 
                   <Button
                     variant="glass"
                     size="sm"
-                    onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                    className="h-11 px-3 border-white/10 hover:bg-white/10 text-white hover:text-white"
+                    onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                    disabled={currentPage === totalPages}
+                    className="border-white/10 hover:bg-white/10 text-white hover:text-white"
                   >
-                    {sortOrder === 'asc' ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />}
+                    下一页
+                    <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>
-
-                <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as 'card' | 'compact' | 'list')}>
-                  <TabsList>
-                    <TabsTrigger value="card" className="gap-2">
-                      <LayoutGrid className="h-4 w-4" />
-                      卡片
-                    </TabsTrigger>
-                    <TabsTrigger value="compact" className="gap-2">
-                      <Grid3X3 className="h-4 w-4" />
-                      紧凑
-                    </TabsTrigger>
-                    <TabsTrigger value="list" className="gap-2">
-                      <List className="h-4 w-4" />
-                      列表
-                    </TabsTrigger>
-                  </TabsList>
-                </Tabs>
               </div>
             </div>
-          </div>
-
-          {/* 设备统计 - Novara风格 */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="glass-card rounded-3xl p-6 animate-[fadeInUp_0.6s_ease-out_0.5s_both]">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-blue-400">总设备数</p>
-                  <p className="text-3xl font-bold text-white mt-1">{filteredAndSortedDevices.length}</p>
-                  <p className="text-xs text-blue-400/60 mt-1">当前显示 {paginatedDevices.length} 台</p>
-                </div>
-                <div className="p-3 rounded-2xl bg-blue-500/20 backdrop-blur ring-1 ring-blue-500/30">
-                  <Settings className="h-6 w-6 text-blue-400" />
-                </div>
-              </div>
-            </div>
-
-            <div className="glass-card rounded-3xl p-6 animate-[fadeInUp_0.6s_ease-out_0.6s_both]">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-emerald-400">在线设备</p>
-                  <p className="text-3xl font-bold text-white mt-1">
-                    {filteredAndSortedDevices.filter((d: Device) => d.is_connected).length}
-                  </p>
-                  <p className="text-xs text-emerald-400/60 mt-1">
-                    {filteredAndSortedDevices.length > 0 ?
-                      ((filteredAndSortedDevices.filter((d: Device) => d.is_connected).length / filteredAndSortedDevices.length) * 100).toFixed(0) : 0}% 在线率
-                  </p>
-                </div>
-                <div className="p-3 rounded-2xl bg-emerald-500/20 backdrop-blur ring-1 ring-emerald-500/30">
-                  <Signal className="h-6 w-6 text-emerald-400" />
-                </div>
-              </div>
-            </div>
-
-            <div className="glass-card rounded-3xl p-6 animate-[fadeInUp_0.6s_ease-out_0.7s_both]">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-red-400">离线设备</p>
-                  <p className="text-3xl font-bold text-white mt-1">
-                    {filteredAndSortedDevices.filter((d: Device) => !d.is_connected).length}
-                  </p>
-                  <p className="text-xs text-red-400/60 mt-1">需要检查连接</p>
-                </div>
-                <div className="p-3 rounded-2xl bg-red-500/20 backdrop-blur ring-1 ring-red-500/30">
-                  <WifiOff className="h-6 w-6 text-red-400" />
-                </div>
-              </div>
-            </div>
-
-            <div className="glass-card rounded-3xl p-6 animate-[fadeInUp_0.6s_ease-out_0.8s_both]">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-amber-400">活跃设备</p>
-                  <p className="text-3xl font-bold text-white mt-1">
-                    {filteredAndSortedDevices.filter((d: Device) => d.is_active).length}
-                  </p>
-                  <p className="text-xs text-amber-400/60 mt-1">正在采集数据</p>
-                </div>
-                <div className="p-3 rounded-2xl bg-amber-500/20 backdrop-blur ring-1 ring-amber-500/30">
-                  <Zap className="h-6 w-6 text-amber-400" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 设备显示区域 */}
-          {devicesLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Card key={i} className="border-0">
-                  <CardHeader>
-                    <Skeleton className="h-6 w-1/3" />
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <Skeleton className="h-4 w-2/3" />
-                    <Skeleton className="h-4 w-1/2" />
-                    <Skeleton className="h-24 w-full" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : devicesError ? (
-            <Alert className="border-red-200/30">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>加载设备数据失败</AlertTitle>
-              <AlertDescription>
-                请检查网络或服务状态。
-                <Button variant="outline" size="sm" className="ml-3" onClick={handleRefresh}>重试</Button>
-              </AlertDescription>
-            </Alert>
-          ) : paginatedDevices.length === 0 ? (
-            <Alert>
-              <Eye className="h-4 w-4" />
-              <AlertTitle>没有找到匹配的设备</AlertTitle>
-              <AlertDescription>调整筛选条件或检查设备配置。</AlertDescription>
-            </Alert>
-          ) : (
-            <>
-              {/* 列表视图 */}
-              {viewMode === 'list' ? (
-                <div className="glass-card rounded-3xl overflow-hidden animate-[fadeIn_0.6s_ease-out_0.6s_both]">
-                  <div className="divide-y divide-white/10">
-                    {paginatedDevices.map((device: Device) => (
-                      <DeviceListRow
-                        key={device.id}
-                        device={device}
-                        onClick={() => handleDeviceClick(device)}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                /* 卡片视图和紧凑视图 */
-                <div className="space-y-6">
-                  {Object.entries(devicesByGroup).map(([groupName, groupDevices]: [string, any]) => (
-                    <div key={groupName} className="animate-[fadeIn_0.6s_ease-out_0.6s_both]">
-                      <div className="flex items-center gap-3 mb-6">
-                        <h2 className="text-xl font-bold text-white">{groupName}</h2>
-                        <Badge variant="secondary" className="glass-btn border-white/20 bg-white/10 text-white/80">
-                          {groupDevices.length} 台设备
-                        </Badge>
-                      </div>
-                      <div className={`grid gap-4 ${
-                  viewMode === 'card'
-                    ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'
-                    : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6'
-                }`}>
-                        {groupDevices.map((device: Device) => (
-                          viewMode === 'card' ? (
-                            <DeviceCard
-                              key={device.id}
-                              device={device}
-                              onClick={() => handleDeviceClick(device)}
-                            />
-                          ) : (
-                            <CompactDeviceCard
-                              key={device.id}
-                              device={device}
-                              onClick={() => handleDeviceClick(device)}
-                            />
-                          )
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-              
-              {/* 分页控件 */}
-              {totalPages > 1 && (
-                <div className="glass-card rounded-3xl p-6 animate-[fadeInUp_0.6s_ease-out_0.7s_both]">
-                  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                    <div className="flex items-center gap-3 text-sm text-white/60">
-                      <span>每页显示:</span>
-                      <Select value={pageSize.toString()} onValueChange={(value) => {
-                        setPageSize(parseInt(value))
-                        setCurrentPage(1)
-                      }}>
-                        <SelectTrigger className="w-20 glass-btn border-white/10 bg-white/5 text-white">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="glass-surface border-white/10">
-                          <SelectItem value="12">12</SelectItem>
-                          <SelectItem value="24">24</SelectItem>
-                          <SelectItem value="48">48</SelectItem>
-                          <SelectItem value="96">96</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <span>共 {totalDevices} 台设备</span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="glass"
-                        size="sm"
-                        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                        disabled={currentPage === 1}
-                        className="border-white/10 hover:bg-white/10 text-white hover:text-white"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                        上一页
-                      </Button>
-
-                      <div className="flex items-center gap-1">
-                        {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                          let pageNum
-                          if (totalPages <= 5) {
-                            pageNum = i + 1
-                          } else if (currentPage <= 3) {
-                            pageNum = i + 1
-                          } else if (currentPage >= totalPages - 2) {
-                            pageNum = totalPages - 4 + i
-                          } else {
-                            pageNum = currentPage - 2 + i
-                          }
-
-                          return (
-                            <Button
-                              key={pageNum}
-                              variant={currentPage === pageNum ? 'default' : 'glass'}
-                              size="sm"
-                              onClick={() => setCurrentPage(pageNum)}
-                              className={`w-8 h-8 p-0 ${currentPage === pageNum ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'border-white/10 hover:bg-white/10 text-white hover:text-white'}`}
-                            >
-                              {pageNum}
-                            </Button>
-                          )
-                        })}
-                      </div>
-
-                      <Button
-                        variant="glass"
-                        size="sm"
-                        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                        disabled={currentPage === totalPages}
-                        className="border-white/10 hover:bg-white/10 text-white hover:text-white"
-                      >
-                        下一页
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </>
           )}
-        </div>
+        </>
+      )}
+    </div>
   )
 }
