@@ -1,5 +1,5 @@
 "use client"
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import Topbar from "@/components/screen-designer/Topbar"
 import WidgetLibrary from "@/components/screen-designer/WidgetLibrary"
 import Inspector from "@/components/screen-designer/Inspector"
@@ -7,14 +7,25 @@ import Canvas from "@/components/screen-designer/Canvas"
 import { Separator } from "@/components/ui/separator"
 import { DndContext, DragEndEvent, DragOverlay, useSensor, useSensors, PointerSensor, DragStartEvent } from "@dnd-kit/core"
 import { useDesignerStore, Widget } from "@/stores/screen-designer"
+import { useSearchParams } from "next/navigation"
 import { Type, BarChart3, Gauge, Image as ImageIcon, Hash } from "lucide-react"
 
 /**
  * 大屏设计器页面：组合工具栏、组件库、画布与属性面板
  */
 export default function Page() {
-  const { addWidget } = useDesignerStore()
+  const { addWidget, undo, redo } = useDesignerStore()
   const [activeType, setActiveType] = useState<string | null>(null)
+  const search = useSearchParams()
+  const slugParam = search.get("slug")
+
+  useEffect(() => {
+    if (slugParam) {
+      try {
+        useDesignerStore.getState().loadFromLocal(slugParam)
+      } catch {}
+    }
+  }, [slugParam])
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -46,11 +57,29 @@ export default function Page() {
       const base: Widget = {
         id,
         type,
-        position: { x: 100, y: 100, w: type === "text" ? 200 : 240, h: type === "text" ? 60 : 120 },
-        style: { background: type === "text" ? "transparent" : "#0B1220" },
-        text: type === "value" ? "123.45" : type === "text" ? "Text" : undefined,
+        position: {
+          x: 100,
+          y: 100,
+          w: type === "text" ? 200 : type === "button" ? 120 : type === "card" ? 260 : type === "device" ? 600 : 240,
+          h: type === "text" ? 60 : type === "button" ? 40 : type === "card" ? 140 : type === "device" ? 360 : 120,
+        },
+        style: {},
+        text: type === "value" ? "123.45" : type === "text" ? "Text" : type === "button" ? "按钮" : type === "card" ? "卡片" : type === "device" ? "设备看板" : undefined,
       }
       addWidget(base)
+    }
+  }
+
+  /**
+   * 键盘快捷键（Windows）：撤销/重做
+   */
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.ctrlKey && e.key.toLowerCase() === "z") {
+      e.preventDefault()
+      undo()
+    } else if (e.ctrlKey && (e.key.toLowerCase() === "y")) {
+      e.preventDefault()
+      redo()
     }
   }
 
@@ -67,7 +96,7 @@ export default function Page() {
 
   return (
     <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd}>
-      <div className="flex h-[calc(100vh-56px)] flex-col">
+      <div className="flex h-[calc(100vh-56px)] flex-col" tabIndex={0} onKeyDown={onKeyDown}>
         <Topbar />
         <div className="flex h-full">
           <div className="w-[260px] border-r border-white/10 glass-panel">

@@ -400,6 +400,8 @@ export const deviceService = {
   },
 }
 
+const realtimeCache = new Map<string, Promise<any>>()
+
 /**
  * 数据查询API服务
  */
@@ -430,23 +432,37 @@ export const dataService = {
   },
 
   /**
-   * 获取实时数据
+   * 获取实时数据：支持设备级请求去重与短时窗口复用，优化多组件绑定同设备的性能
    * @param params 查询参数
    * @returns 实时数据列表
    */
   async getRealtimeData(params: DataQueryParams = {}): Promise<any> {
+    const devKey = params?.device_id !== undefined ? Number(params.device_id) : -1
+    const win = Date.now()
+    const cacheKey = devKey > 0 ? `realtime:${devKey}:${Math.floor(win/150)}` : `realtime:-1:${Math.floor(win/150)}`
+
     const searchParams = new URLSearchParams()
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined) {
         searchParams.append(key, value.toString())
       }
     })
-    
-    const response = await apiClient.get<ApiResponse<any>>(
-      `/api/data/realtime?${searchParams.toString()}`
-    )
-    console.log(response.data.data)
-    return response.data.data!
+    searchParams.append('refresh', Date.now().toString())
+
+    if (devKey > 0 && realtimeCache.has(cacheKey)) {
+      return await realtimeCache.get(cacheKey)!
+    }
+
+    const promise = apiClient
+      .get<ApiResponse<any>>(`/api/data/realtime?${searchParams.toString()}`)
+      .then((response) => response.data.data!)
+
+    if (devKey > 0) {
+      realtimeCache.set(cacheKey, promise)
+      promise.finally(() => realtimeCache.delete(cacheKey))
+    }
+
+    return await promise
   },
 
   /**

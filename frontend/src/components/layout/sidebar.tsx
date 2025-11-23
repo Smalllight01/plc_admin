@@ -88,10 +88,10 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       requireAdmin: true,
     },
     {
-      title: '测试页面',
-      href: '/test',
+      title: '大屏管理',
+      href: '/screens/manage',
       icon: BarChart3,
-      description: '测试功能页面',
+      description: '管理与发布可视化大屏',
     },
   ]
 
@@ -206,7 +206,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
             {navigationItems
               .filter(item =>
                 hasPermission(item) &&
-                ['仪表板', '分组管理', '设备管理', '实时数据', '测试页面'].includes(item.title)
+                ['仪表板', '分组管理', '设备管理', '实时数据', '大屏管理'].includes(item.title)
               )
               .map((item, index) => {
                 const Icon = item.icon

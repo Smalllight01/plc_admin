@@ -9,9 +9,11 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Slider } from "@/components/ui/slider"
+import { Switch } from "@/components/ui/switch"
 import { useDesignerStore, Widget } from "@/stores/screen-designer"
 import { useQuery } from "@tanstack/react-query"
 import { deviceService } from "@/services/api"
+import { useMultiBindingValue } from "@/hooks/useMultiBindingValue"
 import { AlignCenter, AlignLeft, AlignRight, Bold, Italic, Underline } from "lucide-react"
 
 /**
@@ -27,6 +29,8 @@ export default function Inspector() {
   const widget = useMemo(() => current?.widgets.find((w) => w.id === selectedId), [current, selectedId])
 
   const [open, setOpen] = useState(false)
+  const [openMulti, setOpenMulti] = useState(false)
+  const [deviceDialogOpen, setDeviceDialogOpen] = useState(false)
 
   const [bindingDevice, setBindingDevice] = useState<number | undefined>()
   const [bindingAddress, setBindingAddress] = useState<string>("")
@@ -36,6 +40,16 @@ export default function Inspector() {
   const [unit, setUnit] = useState<string>("")
   const [min, setMin] = useState<string>("")
   const [max, setMax] = useState<string>("")
+  const [devicesPerRowStr, setDevicesPerRowStr] = useState<string>("")
+  const [deviceCardMinWidthStr, setDeviceCardMinWidthStr] = useState<string>("")
+
+  // Multi-binding states
+  const [mDevice, setMDevice] = useState<number | undefined>()
+  const [mAddress, setMAddress] = useState<string>("")
+  const [mStationId, setMStationId] = useState<number>(1)
+  const [mPolling, setMPolling] = useState<number>(2000)
+  const [mFilter, setMFilter] = useState<string>("")
+  const [mappingCode, setMappingCode] = useState<string>("")
 
   // Initialize state when dialog opens
   useEffect(() => {
@@ -59,6 +73,24 @@ export default function Inspector() {
       }
     }
   }, [open, widget])
+
+  useEffect(() => {
+    if (widget) {
+      setDevicesPerRowStr(String(widget.devicesPerRow ?? 5))
+      setDeviceCardMinWidthStr(String(widget.deviceCardMinWidth ?? 340))
+    }
+  }, [widget])
+
+  useEffect(() => {
+    if (openMulti && widget) {
+      setMDevice(undefined)
+      setMAddress("")
+      setMStationId(1)
+      setMPolling(2000)
+      setMFilter("")
+      setMappingCode(widget.mapping ?? "")
+    }
+  }, [openMulti, widget])
 
   const { data: devices } = useQuery({
     queryKey: ["designer_devices"],
@@ -103,6 +135,44 @@ export default function Inspector() {
     enabled: !!bindingDevice,
   })
 
+  const { data: mAddresses, isLoading: mAddrLoading } = useQuery({
+    queryKey: ["designer_addresses_multi", mDevice],
+    queryFn: async () => {
+      if (!mDevice) return []
+      try {
+        const dev = await deviceService.getDevice(mDevice)
+        let addrs: any = dev.addresses
+        if (typeof addrs === "string") {
+          try { addrs = JSON.parse(addrs) } catch { addrs = [] }
+        }
+        if (Array.isArray(addrs) && addrs.length > 0 && typeof addrs[0] === "object") {
+          return addrs
+            .filter((a: any) => a.address)
+            .map((a: any) => ({
+              address: String(a.address),
+              name: a.name || String(a.address),
+              stationId: Number(a.stationId ?? 1),
+              unit: a.unit,
+              type: a.type,
+              scaling: a.scaling,
+            }))
+        }
+        const list = await deviceService.getDeviceAddresses(mDevice)
+        return list.map((addr) => ({
+          address: addr,
+          name: addr,
+          stationId: 1,
+          unit: undefined,
+          type: undefined,
+          scaling: undefined
+        }))
+      } catch {
+        return []
+      }
+    },
+    enabled: !!mDevice,
+  })
+
   const onPosChange = (key: keyof Widget["position"], v: number) => {
     if (!widget) return
     updateWidget(widget.id, { position: { ...widget.position, [key]: v } })
@@ -129,6 +199,26 @@ export default function Inspector() {
       }
     })
     setOpen(false)
+  }
+
+  const addMultiBinding = () => {
+    if (!widget || !mDevice || !mAddress) return
+    const next = {
+      id: `bind_${widget.id}_${Date.now()}`,
+      deviceId: mDevice,
+      address: mAddress,
+      stationId: mStationId,
+      pollingMs: mPolling,
+    }
+    const list = Array.isArray(widget.bindings) ? widget.bindings : []
+    const exists = list.some((b) => b.deviceId === next.deviceId && b.address === next.address && (b.stationId ?? 1) === (next.stationId ?? 1))
+    if (exists) {
+      setOpenMulti(false)
+      return
+    }
+    const mapping = mappingCode?.trim() ? mappingCode : widget.mapping
+    updateWidget(widget.id, { bindings: [...list, next], mapping })
+    setOpenMulti(false)
   }
 
   if (!widget) return (
@@ -179,13 +269,15 @@ export default function Inspector() {
               <Label className="text-xs text-muted-foreground">层级 (Z-Index)</Label>
               <Input type="number" value={widget.style?.zIndex ?? 10} onChange={(e) => onStyleChange("zIndex", Number(e.target.value))} className="h-8" />
             </div>
+
+            
           </TabsContent>
 
           <TabsContent value="style" className="p-4 space-y-4">
             <div className="space-y-1">
               <Label className="text-xs text-muted-foreground">背景色</Label>
               <div className="flex gap-2">
-                <div className="w-8 h-8 rounded border border-white/20" style={{ background: widget.style?.background }} />
+                <input type="color" value={widget.style?.background ?? "#0b1220"} onChange={(e) => onStyleChange("background", e.target.value)} className="w-8 h-8 rounded border border-white/20 bg-transparent" />
                 <Input value={widget.style?.background ?? ""} onChange={(e) => onStyleChange("background", e.target.value)} className="h-8 flex-1" />
               </div>
             </div>
@@ -193,7 +285,7 @@ export default function Inspector() {
             <div className="space-y-1">
               <Label className="text-xs text-muted-foreground">文字颜色</Label>
               <div className="flex gap-2">
-                <div className="w-8 h-8 rounded border border-white/20" style={{ background: widget.style?.color }} />
+                <input type="color" value={widget.style?.color ?? "#ffffff"} onChange={(e) => onStyleChange("color", e.target.value)} className="w-8 h-8 rounded border border-white/20 bg-transparent" />
                 <Input value={widget.style?.color ?? ""} onChange={(e) => onStyleChange("color", e.target.value)} className="h-8 flex-1" />
               </div>
             </div>
@@ -215,7 +307,7 @@ export default function Inspector() {
             </div>
 
             <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">不透明度</Label>
+              <Label className="text-xs text-muted-foreground">背景不透明度</Label>
               <Slider
                 value={[widget.style?.opacity ?? 1]}
                 max={1}
@@ -225,32 +317,93 @@ export default function Inspector() {
               />
             </div>
 
-            {widget.type === "text" && (
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">内边距 (px)</Label>
+              <Input
+                type="number"
+                value={typeof widget.style?.padding === 'number' ? widget.style?.padding : (widget.style?.padding ? Number(String(widget.style?.padding).replace(/px$/, '')) || 0 : 12)}
+                onChange={(e) => onStyleChange("padding", Number(e.target.value))}
+                className="h-8"
+              />
+            </div>
+
+
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">旋转 (°)</Label>
+              <Slider
+                value={[widget.style?.rotate ?? 0]}
+                max={360}
+                step={1}
+                onValueChange={(v) => onStyleChange("rotate", v[0])}
+                className="py-2"
+              />
+            </div>
+
+            {(widget.type === "button") && (
               <div className="space-y-1">
                 <Label className="text-xs text-muted-foreground">内容</Label>
                 <Input value={widget.text ?? ""} onChange={(e) => updateWidget(widget.id, { text: e.target.value })} className="h-8" />
               </div>
             )}
+
+            {(widget.type === "value" || widget.type === "status" || widget.type === "chart" || widget.type === "gauge" || widget.type === "card" || widget.type === "device") && (
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">标题</Label>
+                <Input value={widget.text ?? ""} onChange={(e) => updateWidget(widget.id, { text: e.target.value })} className="h-8" />
+              </div>
+            )}
+
+            {widget.type === "device" && (
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">每行设备数</Label>
+                <Input type="number" min={1} max={10} value={devicesPerRowStr} onChange={(e) => setDevicesPerRowStr(e.target.value)} onBlur={() => {
+                  const n = Math.max(1, Math.min(10, Number(devicesPerRowStr)))
+                  updateWidget(widget.id, { devicesPerRow: Number.isNaN(n) ? 5 : n })
+                }} className="h-8" />
+              </div>
+            )}
+
+            {widget.type === "device" && (
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">设备卡片最小宽度 (px)</Label>
+                <Input type="number" min={200} max={800} value={deviceCardMinWidthStr} onChange={(e) => setDeviceCardMinWidthStr(e.target.value)} onBlur={() => {
+                  const n = Math.max(200, Math.min(800, Number(deviceCardMinWidthStr)))
+                  updateWidget(widget.id, { deviceCardMinWidth: Number.isNaN(n) ? 340 : n })
+                }} className="h-8" />
+              </div>
+            )}
+
+            <div className="pt-2">
+              <Button variant="outline" size="sm" onClick={() => updateWidget(widget.id, { style: undefined })}>恢复默认样式</Button>
+            </div>
           </TabsContent>
 
-          <TabsContent value="data" className="p-4 space-y-4">
+        <TabsContent value="data" className="p-4 space-y-4">
+          {widget.type === "text" && (
             <div className="space-y-2">
-              <Label className="text-xs text-muted-foreground">当前绑定</Label>
-              <div className="p-2 rounded bg-white/5 border border-white/10 text-xs break-all">
-                {widget.binding ? (
-                  <div className="flex flex-col gap-1">
-                    <span>Dev: {widget.binding.deviceId}</span>
-                    <span>Addr: {widget.binding.address}</span>
-                  </div>
-                ) : "未绑定数据"}
-              </div>
+              <Label className="text-xs text-muted-foreground">内容</Label>
+              <Input value={widget.text ?? ""} onChange={(e) => updateWidget(widget.id, { text: e.target.value })} className="h-8" />
             </div>
+          )}
+          {widget.type !== "device" && widget.type !== "text" && (
+            <>
+          <div className="space-y-2">
+            <Label className="text-xs text-muted-foreground">当前绑定</Label>
+            <div className="p-2 rounded bg-white/5 border border-white/10 text-xs break-all">
+              {widget.binding ? (
+                <div className="flex flex-col gap-1">
+                  <span>Dev: {widget.binding.deviceId}</span>
+                  <span>Addr: {widget.binding.address}</span>
+                </div>
+              ) : "未绑定数据"}
+            </div>
+          </div>
 
-            <Dialog open={open} onOpenChange={setOpen}>
-              <DialogTrigger asChild>
-                <Button variant="outline" className="w-full">配置数据源</Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[520px]">
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="w-full">配置数据源</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[520px]">
                 <DialogHeader>
                   <DialogTitle>绑定数据点</DialogTitle>
                 </DialogHeader>
@@ -352,11 +505,216 @@ export default function Inspector() {
                     <Button size="sm" onClick={confirmBinding}>确定绑定</Button>
                   </div>
                 </div>
-              </DialogContent>
-            </Dialog>
-          </TabsContent>
-        </Tabs>
-      </ScrollArea>
+            </DialogContent>
+          </Dialog>
+
+          <div className="space-y-2">
+            <Label className="text-xs text-muted-foreground">已绑定多源</Label>
+            <div className="space-y-1">
+              {(widget.bindings ?? []).map((b) => (
+                <div key={`${b.deviceId}_${b.address}_${b.stationId ?? 1}`} className="flex items-center justify-between px-2 py-1 rounded bg-white/5 border border-white/10 text-xs">
+                  <div className="flex items-center gap-2">
+                    <span>Dev: {b.deviceId}</span>
+                    <span>Addr: {b.address}</span>
+                    <span>Station: {b.stationId ?? 1}</span>
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={() => {
+                    const list = (widget.bindings ?? []).filter((x) => !(x.deviceId === b.deviceId && x.address === b.address && (x.stationId ?? 1) === (b.stationId ?? 1)))
+                    updateWidget(widget.id, { bindings: list })
+                  }}>移除</Button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <Dialog open={openMulti} onOpenChange={setOpenMulti}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="w-full">添加数据源</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[520px]">
+              <DialogHeader>
+                <DialogTitle>添加数据源</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-3">
+                <div>
+                  <Label>设备</Label>
+                  <Select value={mDevice?.toString()} onValueChange={(v) => setMDevice(Number(v))}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder="选择设备" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {devices?.data.map((d) => (
+                        <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label>地址</Label>
+                  {mDevice ? (
+                    <div className="mt-1 space-y-2">
+                      <Input placeholder="搜索地址或名称" value={mFilter} onChange={(e) => setMFilter(e.target.value)} className="h-8" />
+                      {mAddrLoading ? (
+                        <div className="space-y-2">
+                          <Skeleton className="h-6 w-full" />
+                          <Skeleton className="h-6 w-full" />
+                        </div>
+                      ) : (
+                        <ScrollArea className="h-48 w-full rounded-md border border-white/10 bg-black/20 p-2">
+                          <div className="space-y-1">
+                            {(mAddresses || [])
+                              .filter((a) => {
+                                const f = mFilter.trim().toLowerCase()
+                                if (!f) return true
+                                return a.name.toLowerCase().includes(f) || a.address.toLowerCase().includes(f)
+                              })
+                              .map((a) => (
+                                <Button
+                                  key={`${a.address}_${a.stationId ?? 1}`}
+                                  variant={mAddress === a.address && mStationId === (a.stationId ?? 1) ? "secondary" : "ghost"}
+                                  className={cn("w-full justify-start h-8 px-2 text-left font-normal",
+                                    mAddress === a.address && mStationId === (a.stationId ?? 1) && "bg-blue-500/20 text-blue-400 hover:bg-blue-500/30")}
+                                  onClick={() => {
+                                    setMAddress(a.address)
+                                    setMStationId(a.stationId ?? 1)
+                                  }}
+                                >
+                                  <div className="flex items-center w-full overflow-hidden">
+                                    <span className="mr-2 text-xs text-muted-foreground shrink-0 w-8">s{a.stationId ?? 1}</span>
+                                    <span className="mr-2 text-sm font-mono shrink-0">{a.address}</span>
+                                    <span className="text-muted-foreground text-xs truncate flex-1">{a.name !== a.address ? a.name : ""}</span>
+                                  </div>
+                                </Button>
+                              ))}
+                          </div>
+                        </ScrollArea>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="mt-1">
+                      <p className="text-xs text-muted-foreground">请先选择设备</p>
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <Label>轮询间隔(ms)</Label>
+                  <Input type="number" value={mPolling} onChange={(e) => setMPolling(Number(e.target.value))} className="h-8" />
+                </div>
+                <div>
+                  <Label>合并映射（函数体，参数: vals）</Label>
+                  <textarea value={mappingCode} onChange={(e) => setMappingCode(e.target.value)} className="mt-1 w-full h-24 rounded border border-white/10 bg-black/20 p-2 text-xs" placeholder={`如：\n// 返回均值\nreturn vals.filter(v=>typeof v==='number').reduce((a,b)=>a+b,0)/vals.length`} />
+                </div>
+                <div className="flex justify-end pt-2 gap-2">
+                  <Button variant="ghost" size="sm" onClick={() => {
+                    setMDevice(undefined)
+                    setMAddress("")
+                    setMStationId(1)
+                    setMPolling(2000)
+                    setMFilter("")
+                    setMappingCode("")
+                  }}>重置</Button>
+                  <Button size="sm" onClick={addMultiBinding}>添加</Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          <div className="space-y-2">
+            <Label className="text-xs text-muted-foreground">实时预览（多源）</Label>
+            <MultiPreview widget={widget} />
+          </div>
+            </>
+          )}
+
+          {widget.type === "device" && (
+            <div className="space-y-3">
+              <div className="space-y-2">
+                <Label className="text-xs text-muted-foreground">设备列表（最多10）</Label>
+                <div className="space-y-1">
+                  {(widget.devices ?? []).slice(0, 10).map((id) => (
+                    <div key={id} className="flex items-center justify-between px-2 py-1 rounded bg-white/5 border border-white/10 text-xs">
+                      <span>Device: {id}</span>
+                      <Button variant="ghost" size="sm" onClick={() => {
+                        const next = (widget.devices ?? []).filter((x) => x !== id)
+                        updateWidget(widget.id, { devices: next })
+                      }}>移除</Button>
+                    </div>
+                  ))}
+                  {(widget.devices ?? []).length === 0 && (
+                    <div className="text-xs text-muted-foreground">暂无设备</div>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between px-2 py-1 rounded bg-white/5 border border-white/10">
+                <Label className="text-xs text-muted-foreground">显示地址码</Label>
+                <Switch checked={widget.showAddressCode ?? false} onCheckedChange={(v) => updateWidget(widget.id, { showAddressCode: v })} />
+              </div>
+
+              <Dialog open={deviceDialogOpen} onOpenChange={setDeviceDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="w-full">添加设备</Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[520px]">
+                  <DialogHeader>
+                    <DialogTitle>添加设备</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-3">
+                    <div>
+                      <Label>设备</Label>
+                      <Select value={mDevice?.toString()} onValueChange={(v) => setMDevice(Number(v))}>
+                        <SelectTrigger className="mt-1">
+                          <SelectValue placeholder="选择设备" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {devices?.data.map((d) => (
+                            <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>设备数据轮询(ms)</Label>
+                      <Input type="number" value={widget.devicePollingMs ?? 2000} onChange={(e) => updateWidget(widget.id, { devicePollingMs: Number(e.target.value) })} className="h-8" />
+                    </div>
+                    <div>
+                      <Label>每行设备数</Label>
+                      <Input type="number" min={1} max={10} value={widget.devicesPerRow ?? 5} onChange={(e) => updateWidget(widget.id, { devicesPerRow: Math.max(1, Math.min(10, Number(e.target.value))) })} className="h-8" />
+                    </div>
+                    <div className="flex justify-end pt-2 gap-2">
+                      <Button variant="ghost" size="sm" onClick={() => setMDevice(undefined)}>重置</Button>
+                      <Button size="sm" onClick={() => {
+                        if (!mDevice) return
+                        const list = (widget.devices ?? [])
+                        if (list.length >= 10) return
+                        if (!list.includes(mDevice)) {
+                          updateWidget(widget.id, { devices: [...list, mDevice] })
+                        }
+                        setDeviceDialogOpen(false)
+                      }}>添加</Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
+    </ScrollArea>
+    </div>
+  )
+}
+
+function MultiPreview({ widget }: { widget: Widget }) {
+  const { value, values, isLoading } = useMultiBindingValue(widget.bindings, widget.mapping)
+  return (
+    <div className="p-2 rounded bg-white/5 border border-white/10 text-xs">
+      {isLoading ? "加载中..." : (
+        <div className="space-y-1">
+          <div>合并值：{value === null || value === undefined ? "—" : String(value)}</div>
+          <div>各源：{(values || []).map((v, i) => `${i}:${v}`).join(" | ")}</div>
+        </div>
+      )}
     </div>
   )
 }

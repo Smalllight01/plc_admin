@@ -21,6 +21,9 @@ export default function WidgetLibrary() {
           <DraggableItem type="image" label="图片" icon={<ImageIcon className="w-4 h-4" />} />
           <DraggableItem type="status" label="状态灯" icon={<Activity className="w-4 h-4" />} />
           <DraggableItem type="switch" label="开关" icon={<ToggleLeft className="w-4 h-4" />} />
+          <DraggableItem type="button" label="按钮" icon={<ToggleLeft className="w-4 h-4" />} />
+          <DraggableItem type="card" label="卡片" icon={<Gauge className="w-4 h-4" />} />
+          <DraggableItem type="device" label="设备看板" icon={<Activity className="w-4 h-4" />} />
         </div>
       </div>
     </div>
