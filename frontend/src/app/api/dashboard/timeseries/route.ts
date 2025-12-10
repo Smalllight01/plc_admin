@@ -8,7 +8,11 @@ import { NextRequest, NextResponse } from 'next/server'
  */
 export async function GET(request: NextRequest) {
   try {
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+    const apiBase = process.env.INTERNAL_API_URL || 
+      (process.env.NEXT_PUBLIC_API_URL?.startsWith('http') 
+        ? process.env.NEXT_PUBLIC_API_URL 
+        : 'http://localhost:8000')
+        
     const { searchParams } = new URL(request.url)
     const timeRange = searchParams.get('time_range') || '24h'
     const upstream = `${apiBase}/api/dashboard/timeseries?time_range=${encodeURIComponent(timeRange)}`

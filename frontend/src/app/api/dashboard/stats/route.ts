@@ -9,8 +9,15 @@ import { NextRequest, NextResponse } from 'next/server'
  */
 export async function GET(request: NextRequest) {
   try {
-    // 读取后端 API 地址（默认本地8000端口）
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+    // 读取后端 API 地址
+    // 优先使用 INTERNAL_API_URL (Docker内部通信)
+    // 其次使用 NEXT_PUBLIC_API_URL (如果包含完整协议主机)
+    // 最后回退到 localhost:8000
+    const apiBase = process.env.INTERNAL_API_URL || 
+      (process.env.NEXT_PUBLIC_API_URL?.startsWith('http') 
+        ? process.env.NEXT_PUBLIC_API_URL 
+        : 'http://localhost:8000')
+        
     const upstream = `${apiBase}/api/dashboard/stats`
 
     // 透传认证等头部信息（如Cookie/Authorization）

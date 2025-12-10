@@ -44,16 +44,25 @@ export default function LoginPage() {
       const response = await authService.login({ username, password })
       console.log('登录成功:', response)
 
-      // 保存登录状态
-      login(response.user, response.token)
+      // 修复：response 本身已经是 LoginResponse 类型，直接使用
+      // 检查 response 是否包含 user 和 token
+      const user = response.user
+      const token = response.token
 
-      toast({
-        title: '登录成功',
-        description: `欢迎回来，${response.user.username}！`,
-      })
+      if (user && token) {
+          // 保存登录状态
+          login(user, token)
 
-      // 跳转到主页
-      router.push('/')
+          toast({
+            title: '登录成功',
+            description: `欢迎回来，${user.username || '用户'}！`,
+          })
+
+          // 跳转到主页
+          router.push('/')
+      } else {
+          throw new Error('登录响应格式错误：缺少用户信息或令牌')
+      }
     } catch (error: any) {
       console.error('登录失败:', error)
 

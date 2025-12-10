@@ -426,7 +426,8 @@ export default function WidgetRenderer({ widget, readonly }: RendererProps) {
                     {realtime.map((rt, idx) => {
                         const meta = metas[idx]
                         const status = statuses[idx]
-                        const online = Boolean(status?.status ? status.status === 'online' : meta?.is_connected)
+                        const statusStr = status && typeof status === 'object' && 'status' in status ? (status as any).status : undefined
+                        const online = Boolean(statusStr ? statusStr === 'online' : meta?.is_connected)
                         const latencyMs = rt.latencyMs
                         return (
                             <Card key={rt.deviceId} className="w-full h-auto">

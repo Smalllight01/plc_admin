@@ -4,11 +4,11 @@ import axios, { AxiosInstance, AxiosResponse } from 'axios'
 // 当使用Nginx代理时，NEXT_PUBLIC_API_URL为/api，此时baseURL应为空
 // 当直连后端时，NEXT_PUBLIC_API_URL为完整URL，此时baseURL为该URL
 const envApiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
-// const API_BASE_URL = envApiUrl.startsWith('/') ? '' : envApiUrl
+const API_BASE_URL = envApiUrl.startsWith('/') ? envApiUrl : envApiUrl
 
 // 创建axios实例
 const apiClient: AxiosInstance = axios.create({
-  baseURL: envApiUrl,
+  baseURL: API_BASE_URL,
   timeout: 30000, // 增加超时时间到30秒
   headers: {
     'Content-Type': 'application/json',

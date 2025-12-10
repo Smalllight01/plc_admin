@@ -36,7 +36,7 @@ export function useDevicesRealtime(deviceIds: number[] = [], pollingMs: number =
       refetchIntervalInBackground: true,
       refetchOnWindowFocus: true,
       refetchOnReconnect: true,
-      refetchOnMount: 'always',
+      refetchOnMount: 'always' as const,
       staleTime: 0,
       retry: 2,
       retryDelay: (attempt) => Math.min(10000, 1000 * Math.pow(2, attempt)),

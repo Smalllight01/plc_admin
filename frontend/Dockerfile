@@ -10,8 +10,13 @@ RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
 # 复制package文件
 COPY package*.json ./
 
-# 配置npm国内镜像源并安装依赖
-RUN npm ci
+# 替换为国内源并安装依赖
+# 设置 ELECTRON_MIRROR 以加速 electron 下载
+ENV ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/
+# 跳过 electron 下载，因为生产环境不需要 devDependencies
+ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1
+
+RUN npm config set registry https://registry.npmmirror.com && npm install
     
 
 # 复制源代码
