@@ -1,0 +1,63 @@
+[
+  {
+    "id": "v_1763875109743",
+    "screenId": "scr_1763875072921",
+    "title": "未命名大屏 - 2025/11/23 13:18:29",
+    "desc": "",
+    "author": "unknown",
+    "tags": [],
+    "createdAt": 1763875109743,
+    "snapshot": {
+      "id": "scr_1763875072921",
+      "slug": "123",
+      "name": "未命名大屏",
+      "widgets": [
+        {
+          "id": "w_1763875076218_700",
+          "type": "value",
+          "position": {
+            "x": 100,
+            "y": 100,
+            "w": 240,
+            "h": 120
+          },
+          "style": {
+            "background": "#0B1220"
+          },
+          "text": "123.45",
+          "binding": {
+            "id": "bind_w_1763875076218_700",
+            "deviceId": 2,
+            "address": "100",
+            "stationId": 1,
+            "pollingMs": 2000,
+            "unit": "°C"
+          }
+        },
+        {
+          "id": "w_1763875086937_302",
+          "type": "chart",
+          "position": {
+            "x": 90,
+            "y": 290,
+            "w": 688,
+            "h": 434
+          },
+          "style": {
+            "background": "#0B1220"
+          },
+          "binding": {
+            "id": "bind_w_1763875086937_302",
+            "deviceId": 2,
+            "address": "100",
+            "stationId": 2,
+            "pollingMs": 2000,
+            "unit": "%"
+          }
+        }
+      ],
+      "createdAt": 1763875072921,
+      "updatedAt": 1763875106661
+    }
+  }
+]

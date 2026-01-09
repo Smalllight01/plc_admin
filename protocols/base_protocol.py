@@ -6,7 +6,7 @@
 
 from abc import ABC, abstractmethod
 from typing import Dict, List, Optional
-from models import Device
+from core.models import Device
 
 
 class BaseProtocolHandler(ABC):

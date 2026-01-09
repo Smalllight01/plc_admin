@@ -11,12 +11,12 @@ from pydantic import BaseModel
 from loguru import logger
 from sqlalchemy.exc import IntegrityError
 
-from auth import get_current_user, get_admin_user, get_super_admin_user, check_admin_permission, check_group_permission
-from database import db_manager
-from models import Group, Device, User
+from core.auth import get_current_user, get_admin_user, get_super_admin_user, check_admin_permission, check_group_permission
+from core.database import db_manager
+from core.models import Group, Device, User
 
 # 创建路由器
-router = APIRouter(prefix="/api", tags=["groups"])
+router = APIRouter(tags=["groups"])
 
 # Pydantic 模型
 class GroupCreateRequest(BaseModel):

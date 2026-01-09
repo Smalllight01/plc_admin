@@ -11,6 +11,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Switch } from '@/components/ui/switch'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import {
   Table,
   TableBody,
@@ -89,6 +93,63 @@ function DataValueDisplay({ value, type }: { value: any; type?: string }) {
   }
 }
 
+/**
+ * 原始实时流组件
+ * 展示后端返回的未映射实时数据作为回退显示
+ */
+function RawRealtimeStream({ rawData, deviceName }: { rawData: any[]; deviceName?: string }) {
+  const items = Array.isArray(rawData) ? rawData : []
+  return (
+    <Card className="border-0 shadow-neumorphic hover:shadow-neumorphic-lg transition-all duration-300">
+      <CardHeader className="pb-4">
+        <CardTitle className="flex items-center gap-3 text-xl">
+          <div className="p-3 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 shadow-neumorphic-sm">
+            <Activity className="h-6 w-6 text-blue-600" />
+          </div>
+          <div>
+            <span className="text-h2 gradient-text">原始实时流</span>
+            {deviceName && (
+              <p className="text-body text-muted-foreground mt-1">设备: {deviceName}</p>
+            )}
+          </div>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {items.length === 0 ? (
+          <div className="text-center text-white/60 py-6">暂无原始数据</div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {items.slice(0, 18).map((item: any, idx: number) => {
+              const addr = item.address || `地址${idx + 1}`
+              const stationId = item.station_id || 1
+              const display = stationId > 1 ? `${addr}(站${stationId})` : addr
+              const value = item.value !== undefined ? String(item.value) : 'N/A'
+              const timeStr = item.time ? formatDateTime(item.time) : ''
+              return (
+                <div key={`${addr}-${idx}`} className="rounded-2xl p-4 bg-gradient-to-br from-muted/30 to-muted/10 backdrop-blur-sm shadow-neumorphic-sm">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-mono text-body truncate" title={display}>{display}</span>
+                    <Badge variant="outline" className="text-body-sm shadow-neumorphic-sm">原始</Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-body-sm text-muted-foreground">数值</span>
+                    <span className="font-mono text-emerald-400">{value}</span>
+                  </div>
+                  {timeStr && (
+                    <div className="flex items-center justify-between mt-2">
+                      <span className="text-body-sm text-muted-foreground">时间</span>
+                      <span className="text-body-sm">{timeStr}</span>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
 /**
  * 数据趋势图标组件
  */
@@ -170,9 +231,13 @@ export default function DeviceDetailPage() {
     isLoading: deviceLoading,
     error: deviceError,
   } = useQuery({
-    queryKey: ['device', deviceId],
+    queryKey: ['device', Number(deviceId)],
     queryFn: () => apiService.getDevice(parseInt(deviceId)),
     enabled: !!deviceId,
+    refetchInterval: autoRefresh ? 5000 : false,
+    refetchIntervalInBackground: true,
+    staleTime: 0,
+    refetchOnMount: 'always',
   })
 
   // 获取设备实时数据
@@ -182,63 +247,60 @@ export default function DeviceDetailPage() {
     error: dataError,
     refetch: refetchData,
   } = useQuery({
-    queryKey: ['realtime-data', deviceId],
+    queryKey: ['realtime-data', Number(deviceId)],
     queryFn: () => apiService.getRealtimeData({ device_id: parseInt(deviceId) }),
-    enabled: !!deviceId && device?.is_active && device?.is_connected && device?.status === 'online',
-    refetchInterval: autoRefresh ? 2000 : false, // 2秒刷新一次
+    enabled: !!deviceId,
+    refetchInterval: autoRefresh ? 2000 : false,
+    refetchIntervalInBackground: true,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    // 保持默认结构共享，避免每次渲染都生成新引用
   })
 
   // 处理实时数据
   useEffect(() => {
-    if (realtimeData?.realtime_data) {
-      const deviceData = realtimeData.realtime_data.find(
-        (item: any) => item.device_id === parseInt(deviceId)
-      )
-      if (deviceData && deviceData.data) {
-        setPreviousData(currentData)
-        
-        // 简化数据处理，后端直接返回正确格式
-        const dataMap: Record<string, any> = {}
-        if (Array.isArray(deviceData.data)) {
-          deviceData.data.forEach((item: any) => {
-            if (item.address) {
-              // 使用唯一的地址标识符（后端已经按配置顺序返回）
-              const stationId = item.station_id || 1
-              const uniqueKey = `${item.address}_s${stationId}`
-              const displayAddress = stationId > 1 ? `${item.address}(站${stationId})` : item.address
-
-              dataMap[uniqueKey] = {
-                value: item.value,
-                displayAddress: displayAddress,
-                originalAddress: item.address, // 添加原始地址字段
-                address: uniqueKey, // 使用唯一key作为address
-                stationId: stationId,
-                name: item.name || '',
-                type: item.type || 'int16',
-                unit: item.unit || ''
-              }
+    const deviceSnapshot = Array.isArray(realtimeData?.realtime_data)
+      ? realtimeData.realtime_data.find((i: any) => i.device_id === parseInt(deviceId))
+      : undefined
+    const items = Array.isArray(deviceSnapshot?.data) ? deviceSnapshot.data : []
+    if (items.length > 0) {
+      setPreviousData(currentData)
+      const dataMap: Record<string, any> = {}
+      items.forEach((item: any) => {
+        if (item.address) {
+          const stationId = item.station_id || 1
+          const uniqueKey = `${item.address}_s${stationId}`
+          const displayAddress = stationId > 1 ? `${item.address}(站${stationId})` : item.address
+          if (!(uniqueKey in dataMap)) {
+            dataMap[uniqueKey] = {
+              value: item.value,
+              displayAddress,
+              originalAddress: item.address,
+              address: uniqueKey,
+              stationId,
+              name: item.name || '',
+              type: item.type || 'int16',
+              unit: item.unit || '',
+              time: item.time || null
             }
-          })
-        } else {
-          Object.assign(dataMap, deviceData.data)
+          }
         }
-        
-        setCurrentData(dataMap)
-        
-        // 更新图表数据
-        const newDataPoint = {
-          timestamp: new Date().toISOString(),
-          data: dataMap
-        }
-        
-        setChartData(prev => {
-          const updated = [...prev, newDataPoint]
-          // 保持最多100个数据点
-          return updated.length > 100 ? updated.slice(-100) : updated
-        })
+      })
+      // 若数据未变化则不触发更新，避免渲染环
+      const prevSerialized = JSON.stringify(currentData)
+      const nextSerialized = JSON.stringify(dataMap)
+      if (prevSerialized === nextSerialized) {
+        return
       }
+      setCurrentData(dataMap)
+      const newDataPoint = { timestamp: new Date().toISOString(), data: dataMap }
+      setChartData(prev => {
+        const updated = [...prev, newDataPoint]
+        return updated.length > 100 ? updated.slice(-100) : updated
+      })
     }
-  }, [realtimeData, deviceId])
+  }, [realtimeData])
 
   // 简化的地址处理逻辑 - 直接使用设备配置和后端数据
   const processedAddresses = useMemo(() => {
@@ -278,7 +340,8 @@ export default function DeviceDetailPage() {
         currentValue: currentDataItem?.value,
         previousValue: previousDataItem?.value,
         hasData: currentDataItem !== undefined,
-        displayAddress: currentDataItem?.displayAddress || (stationId > 1 ? `${baseAddress}(站${stationId})` : baseAddress)
+        displayAddress: currentDataItem?.displayAddress || (stationId > 1 ? `${baseAddress}(站${stationId})` : baseAddress),
+        updatedAt: currentDataItem?.time || null
       }
     })
   }, [device?.addresses, currentData, previousData])
@@ -418,23 +481,24 @@ export default function DeviceDetailPage() {
   if (deviceError || !device) {
     return (
       <div className="container mx-auto p-6">
-        <Card>
-          <CardContent className="pt-6 text-center">
-            <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-            <p className="text-red-600 mb-4">设备不存在或加载失败</p>
-            <Button variant="outline" onClick={handleBack}>
-              返回
-            </Button>
-          </CardContent>
-        </Card>
+        <Alert className="max-w-xl mx-auto">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>设备不存在或加载失败</AlertTitle>
+          <AlertDescription>
+            请检查设备 ID 或稍后重试。
+            <Button variant="outline" size="sm" className="ml-3" onClick={handleBack}>返回</Button>
+          </AlertDescription>
+        </Alert>
       </div>
     )
   }
 
   // 处理当前设备的实时数据
-  const currentDeviceData = realtimeData?.realtime_data?.find(
-    (item: any) => item.device_id === parseInt(deviceId)
-  )
+  const currentDeviceData = {
+    data: Array.isArray(realtimeData?.realtime_data)
+      ? (realtimeData.realtime_data.find((i: any) => i.device_id === parseInt(deviceId))?.data || [])
+      : []
+  }
 
   return (
     <div className="w-full max-w-none p-6 space-y-8">
@@ -456,15 +520,19 @@ export default function DeviceDetailPage() {
                   <p className="text-sm md:text-base text-white/70 font-medium mt-1">实时监控设备运行状态和数据变化</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <Switch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
+                  <span className="text-sm text-white/80">{autoRefresh ? '自动刷新' : '手动模式'}</span>
+                </div>
                 <Button
                   variant="outline"
                   size="lg"
-                  onClick={() => refetch()}
-                  disabled={isLoading}
+                  onClick={() => refetchData()}
+                  disabled={dataLoading}
                   className="bg-white/10 backdrop-blur border border-white/20 text-white hover:bg-white/20 hover:border-white/30 transition-all duration-200"
                 >
-                  <RefreshCw className={`h-4 w-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`h-4 w-4 mr-2 ${dataLoading ? 'animate-spin' : ''}`} />
                   <span className="hidden sm:inline">刷新数据</span>
                   <span className="sm:hidden">刷新</span>
                 </Button>
@@ -584,16 +652,13 @@ export default function DeviceDetailPage() {
                     {showChart ? <EyeOff className="h-5 w-5 mr-2" /> : <Eye className="h-5 w-5 mr-2" />}
                     {showChart ? '隐藏图表' : '显示图表'}
                   </Button>
-                  <Select value={viewMode} onValueChange={(value: any) => setViewMode(value)}>
-                    <SelectTrigger className="w-full sm:w-36 h-12 bg-gradient-to-br from-muted/50 to-muted/30 backdrop-blur-sm border-0 shadow-neumorphic-sm hover:shadow-neumorphic focus:shadow-neumorphic-lg transition-all duration-300">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-card/95 backdrop-blur-sm border-0 shadow-neumorphic-lg">
-                      <SelectItem value="table">表格视图</SelectItem>
-                      <SelectItem value="grid">网格视图</SelectItem>
-                      <SelectItem value="compact">紧凑视图</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as 'table' | 'grid' | 'compact')}>
+                    <TabsList>
+                      <TabsTrigger value="table" className="gap-2">表格视图</TabsTrigger>
+                      <TabsTrigger value="grid" className="gap-2">网格视图</TabsTrigger>
+                      <TabsTrigger value="compact" className="gap-2">紧凑视图</TabsTrigger>
+                    </TabsList>
+                  </Tabs>
                 </div>
               </div>
             </CardHeader>
@@ -700,94 +765,109 @@ export default function DeviceDetailPage() {
 
           {/* 数据显示区域 */}
           {dataError ? (
-            <Card className="border-0 shadow-neumorphic hover:shadow-neumorphic-lg transition-all duration-300">
-              <CardContent className="pt-6">
-                <div className="text-center py-16">
-                  <div className="p-6 rounded-2xl bg-gradient-to-br from-red-50 to-orange-50 shadow-neumorphic-sm inline-block mb-6">
-                    <AlertTriangle className="h-16 w-16 text-red-600" />
-                  </div>
-                  <h3 className="text-h3 text-foreground mb-3">获取实时数据失败</h3>
-                  <p className="text-body text-muted-foreground mb-6">
-                    无法连接到设备或获取数据，请检查设备状态和网络连接
-                  </p>
-                  <Button variant="default" size="lg" onClick={handleRefresh} className="shadow-neumorphic hover:shadow-neumorphic-lg">
-                    <RefreshCw className="h-5 w-5 mr-2" />
-                    重试
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            <Alert className="border-red-200/30">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>获取实时数据失败</AlertTitle>
+              <AlertDescription>
+                无法连接到设备或获取数据，请检查设备状态与网络。
+                <Button variant="outline" size="sm" className="ml-3" onClick={handleRefresh}>重试</Button>
+              </AlertDescription>
+            </Alert>
           ) : filteredAndSortedAddresses.length === 0 ? (
-            <Card className="border-0 shadow-neumorphic hover:shadow-neumorphic-lg transition-all duration-300">
-              <CardContent className="pt-6">
-                <div className="text-center py-16">
-                  <div className="p-6 rounded-2xl bg-gradient-to-br from-muted/50 to-muted/30 shadow-neumorphic-sm inline-block mb-6">
-                    <Database className="h-16 w-16 text-muted-foreground" />
-                  </div>
-                  <h3 className="text-h3 text-foreground mb-3">
-                    {processedAddresses.length === 0 ? '该设备没有配置采集地址' : '没有找到匹配的地址'}
-                  </h3>
-                  <p className="text-body text-muted-foreground">
-                    {processedAddresses.length === 0
-                      ? '请在设备配置中添加采集地址以开始监控数据'
-                      : '请尝试调整搜索条件或筛选器以显示更多结果'
-                    }
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+            currentDeviceData?.data && Array.isArray(currentDeviceData.data) && currentDeviceData.data.length > 0 ? (
+              <RawRealtimeStream rawData={currentDeviceData.data} deviceName={device?.name} />
+            ) : (
+              <Alert>
+                <Database className="h-4 w-4" />
+                <AlertTitle>
+                  {processedAddresses.length === 0 ? '该设备没有配置采集地址' : '没有找到匹配的地址'}
+                </AlertTitle>
+                <AlertDescription>
+                  {processedAddresses.length === 0
+                    ? '请在设备配置中添加采集地址以开始监控数据'
+                    : '请调整搜索条件或筛选器以显示更多结果'}
+                </AlertDescription>
+              </Alert>
+            )
           ) : (
             <>
+              {Object.keys(currentData).length === 0 && currentDeviceData?.data && Array.isArray(currentDeviceData.data) && currentDeviceData.data.length > 0 && (
+                <div className="mb-6">
+                  <RawRealtimeStream rawData={currentDeviceData.data} deviceName={device?.name} />
+                </div>
+              )}
+              {dataLoading && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <Card key={i} className="border-0">
+                      <CardContent className="space-y-4 pt-6">
+                        <Skeleton className="h-4 w-1/3" />
+                        <Skeleton className="h-4 w-2/3" />
+                        <Skeleton className="h-24 w-full" />
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
               {/* 数据表格/网格 - 扁平拟物风格 */}
               <Card className="border-0 shadow-neumorphic hover:shadow-neumorphic-lg transition-all duration-300">
                 <CardContent className="p-0">
                   {viewMode === 'table' ? (
                     <>
-                      {/* 桌面端表格视图 */}
-                      <div className="hidden lg:block rounded-2xl overflow-hidden">
+                      {/* 桌面端表格视图（移除外层圆角与裁剪，保持表格自身阴影与圆角） */}
+                      <div className="hidden lg:block">
                         <Table>
                           <TableHeader>
-                            <TableRow>
-                              <TableHead className="w-14 text-h4 font-semibold">选择</TableHead>
-                              <TableHead className="text-h4 font-semibold">地址</TableHead>
-                              {device?.plc_type && device.plc_type.toLowerCase().includes('rtu') && device.plc_type.toLowerCase().includes('tcp') && <TableHead className="text-h4 font-semibold">站号</TableHead>}
-                              <TableHead className="text-h4 font-semibold">名称</TableHead>
-                              <TableHead className="text-h4 font-semibold">当前值</TableHead>
-                              <TableHead className="text-h4 font-semibold">类型</TableHead>
-                              <TableHead className="text-h4 font-semibold">单位</TableHead>
-                              <TableHead className="text-h4 font-semibold">趋势</TableHead>
-                              <TableHead className="text-h4 font-semibold">状态</TableHead>
+                            <TableRow className="border-b border-white/10">
+                              <TableHead className="w-24 text-left px-6 py-4 text-sm font-semibold text-white/90">选择</TableHead>
+                              <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">地址</TableHead>
+                              {device?.plc_type && device.plc_type.toLowerCase().includes('rtu') && device.plc_type.toLowerCase().includes('tcp') && (
+                                <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">站号</TableHead>
+                              )}
+                              <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">名称</TableHead>
+                              <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">当前值</TableHead>
+                          <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">类型</TableHead>
+                          <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">单位</TableHead>
+                          <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">趋势</TableHead>
+                          <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">更新时间</TableHead>
+                          <TableHead className="text-left px-6 py-4 text-sm font-semibold text-white/90">状态</TableHead>
                             </TableRow>
                           </TableHeader>
-                          <TableBody>
+                          <TableBody className="divide-y divide-white/5">
                             {paginatedAddresses.map((addr: any) => (
-                              <TableRow key={addr.address} className="group hover:bg-muted/30 transition-all duration-300">
-                                <TableCell>
+                              <TableRow
+                                key={addr.address}
+                                className={`group transition-all duration-300 ${selectedAddresses.has(addr.address) ? 'bg-muted ring-1 ring-primary/20' : 'hover:bg-muted/30'}`}
+                              >
+                                <TableCell className="px-6 py-4 w-24">
                                   <Checkbox
                                     checked={selectedAddresses.has(addr.address)}
                                     onCheckedChange={(checked) => handleAddressSelection(addr.address, checked as boolean)}
                                   />
                                 </TableCell>
-                                <TableCell className="font-mono text-body">{addr.originalAddress || addr.address}</TableCell>
+                                <TableCell className="px-6 py-4 font-mono text-body">{addr.originalAddress || addr.address}</TableCell>
                                 {device?.plc_type && device.plc_type.toLowerCase().includes('rtu') && device.plc_type.toLowerCase().includes('tcp') && (
-                                  <TableCell className="text-body">{addr.stationId || 1}</TableCell>
+                                  <TableCell className="px-6 py-4 text-body">{addr.stationId || 1}</TableCell>
                                 )}
-                                <TableCell className="font-semibold text-body">{addr.name || '-'}</TableCell>
-                                <TableCell>
+                                <TableCell className="px-6 py-4 font-semibold text-body">{addr.name || '-'}</TableCell>
+                                <TableCell className="px-6 py-4">
                                   <DataValueDisplay value={addr.currentValue} type={addr.type} />
                                 </TableCell>
-                                <TableCell>
+                                <TableCell className="px-6 py-4">
                                   <Badge variant="outline" className="text-body-sm shadow-neumorphic-sm">
                                     {addr.type || 'unknown'}
                                   </Badge>
                                 </TableCell>
-                                <TableCell className="text-body text-muted-foreground">
+                                <TableCell className="px-6 py-4 text-body text-muted-foreground">
                                   {addr.unit || '-'}
                                 </TableCell>
-                                <TableCell>
+                                <TableCell className="px-6 py-4">
                                   <DataTrendIcon current={addr.currentValue} previous={addr.previousValue} />
                                 </TableCell>
-                                <TableCell>
+                                <TableCell className="px-6 py-4 text-body text-muted-foreground">
+                                  {addr.updatedAt ? formatDateTime(addr.updatedAt) : '-'}
+                                </TableCell>
+                                <TableCell className="px-6 py-4">
                                   <Badge variant={addr.hasData ? 'default' : 'secondary'} className="text-body-sm shadow-neumorphic-sm">
                                     {addr.hasData ? '有数据' : '无数据'}
                                   </Badge>
@@ -835,6 +915,10 @@ export default function DeviceDetailPage() {
                                 <Badge variant="outline" className="text-body-sm shadow-neumorphic-sm">
                                   {addr.type || 'unknown'}
                                 </Badge>
+                              </div>
+                              <div className="flex items-center justify-between">
+                                <span className="text-body-sm text-muted-foreground">更新时间</span>
+                                <span className="text-body-sm">{addr.updatedAt ? formatDateTime(addr.updatedAt) : '-'}</span>
                               </div>
                               {addr.unit && (
                                 <div className="flex items-center justify-between">
@@ -933,6 +1017,10 @@ export default function DeviceDetailPage() {
                                 <Badge variant="outline" className="text-body-sm px-2 py-0 shadow-neumorphic-sm">
                                   {addr.type || '?'}
                                 </Badge>
+                              </div>
+                              <div className="flex items-center justify-between">
+                                <span className="text-body-sm text-muted-foreground">更新时间</span>
+                                <span className="text-body-sm">{addr.updatedAt ? formatDateTime(addr.updatedAt) : '-'}</span>
                               </div>
                               {addr.unit && (
                                 <div className="text-body-sm text-muted-foreground truncate">

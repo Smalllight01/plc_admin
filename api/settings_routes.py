@@ -3,21 +3,21 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from typing import Optional
-from auth import get_current_user, get_super_admin_user
-from models import User
+from core.auth import get_current_user, get_super_admin_user
+from core.models import User
 import json
 import os
 from loguru import logger
 
-router = APIRouter(prefix="/api/settings", tags=["settings"])
+router = APIRouter(prefix="/settings", tags=["settings"])
 
 # PLC采集器引用
-_plc_collector = None
+_collector = None
 
-def set_plc_collector(collector):
+def set_collector(collector):
     """设置PLC采集器引用"""
-    global _plc_collector
-    _plc_collector = collector
+    global _collector
+    _collector = collector
 
 # 系统设置数据模型
 class SystemSettings(BaseModel):
@@ -94,9 +94,9 @@ async def update_system_settings(
             logger.info(f"用户 {current_user.username} 更新系统设置")
             
             # 通知PLC采集器重新加载配置
-            if _plc_collector:
+            if _collector:
                 try:
-                    _plc_collector.reload_settings()
+                    _collector.reload_settings()
                     logger.info("PLC采集器配置已重新加载")
                 except Exception as e:
                     logger.error(f"重新加载PLC采集器配置失败: {e}")

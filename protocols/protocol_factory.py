@@ -10,7 +10,7 @@ from .base_protocol import BaseProtocolHandler
 from .omron_protocol import OmronProtocolHandler
 from .modbus_protocol import ModbusProtocolHandler
 from .siemens_protocol import SiemensProtocolHandler
-from models import Device
+from core.models import Device
 
 
 class ProtocolFactory:

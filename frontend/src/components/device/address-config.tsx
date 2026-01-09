@@ -60,6 +60,9 @@ interface AddressConfigProps {
   onChange: (addresses: AddressConfig[]) => void
   disabled?: boolean
   plcType?: string
+  // 多站点模式开关与默认站号（由设备表单传入）
+  isMultiStation?: boolean
+  defaultStationId?: number
 }
 
 /**
@@ -138,7 +141,13 @@ const getAddressExamples = (plcType: string) => {
  * 地址配置组件
  * 提供友好的界面来配置PLC采集地址
  */
-export function AddressConfig({ value, onChange, disabled = false, plcType = 'ModbusTCP' }: AddressConfigProps) {
+/**
+ * AddressConfig 采集地址配置组件
+ * - 支持基础地址配置的增删改查
+ * - 当 isMultiStation=true 时，显示并处理站号字段（stationId）
+ * - defaultStationId 用于添加地址时的站号默认值
+ */
+export function AddressConfig({ value, onChange, disabled = false, plcType = 'ModbusTCP', isMultiStation = false, defaultStationId = 1 }: AddressConfigProps) {
   const [addresses, setAddresses] = useState<AddressConfig[]>(value || [])
   const [editingId, setEditingId] = useState<string | null>(null)
   const [newAddress, setNewAddress] = useState<Partial<AddressConfig>>({
@@ -147,7 +156,7 @@ export function AddressConfig({ value, onChange, disabled = false, plcType = 'Mo
     type: 'float',
     unit: '',
     description: '',
-    stationId: 1,
+    stationId: defaultStationId || 1,
     scale: 1.0,
   })
   const [scaleInputValue, setScaleInputValue] = useState('1.0') // 单独管理输入框显示值
@@ -189,18 +198,18 @@ export function AddressConfig({ value, onChange, disabled = false, plcType = 'Mo
 
     // 检查地址是否重复（考虑站号）
     const isDuplicate = addresses.some(addr => {
-      // 对于Modbus RTU over TCP，需要同时检查地址和站号
-      if (plcType === 'modbus_rtu_over_tcp') {
+      // 多站点模式下，同时检查地址和站号
+      if (isMultiStation) {
         return addr.address === newAddress.address && addr.stationId === newAddress.stationId
       }
-      // 对于其他协议，只检查地址
+      // 非多站点模式，仅检查地址
       return addr.address === newAddress.address
     })
 
     if (isDuplicate) {
       toast({
         title: '验证失败',
-        description: plcType === 'modbus_rtu_over_tcp' ? '相同地址和站号的配置已存在' : '地址已存在',
+        description: isMultiStation ? '相同地址和站号的配置已存在' : '地址已存在',
         variant: 'destructive',
       })
       return
@@ -213,7 +222,7 @@ export function AddressConfig({ value, onChange, disabled = false, plcType = 'Mo
       type: newAddress.type || 'float',
       unit: newAddress.unit?.trim() === 'none' ? undefined : (newAddress.unit?.trim() || undefined),
       description: newAddress.description?.trim() || undefined,
-      stationId: newAddress.stationId || 1,
+      stationId: newAddress.stationId || defaultStationId || 1,
       scale: parseFloat(scaleInputValue) || 1.0, // 直接使用输入框的值
     }
 
@@ -232,7 +241,7 @@ export function AddressConfig({ value, onChange, disabled = false, plcType = 'Mo
       type: 'float',
       unit: '',
       description: '',
-      stationId: 1,
+      stationId: defaultStationId || 1,
       scale: 1.0,
     })
     setScaleInputValue('1.0') // 重置输入框显示值
@@ -287,18 +296,18 @@ export function AddressConfig({ value, onChange, disabled = false, plcType = 'Mo
     const isDuplicate = addresses.some(addr => {
       if (addr.id === id) return false // 跳过当前编辑的地址
 
-      // 对于Modbus RTU over TCP，需要同时检查地址和站号
-      if (plcType === 'modbus_rtu_over_tcp') {
+      // 多站点模式下，同时检查地址和站号
+      if (isMultiStation) {
         return addr.address === updatedAddress.address && addr.stationId === updatedAddress.stationId
       }
-      // 对于其他协议，只检查地址
+      // 非多站点模式，仅检查地址
       return addr.address === updatedAddress.address
     })
 
     if (isDuplicate) {
       toast({
         title: '验证失败',
-        description: plcType === 'modbus_rtu_over_tcp' ? '相同地址和站号的配置已存在' : '地址已存在',
+        description: isMultiStation ? '相同地址和站号的配置已存在' : '地址已存在',
         variant: 'destructive',
       })
       return
@@ -505,15 +514,18 @@ export function AddressConfig({ value, onChange, disabled = false, plcType = 'Mo
                     className="font-mono"
                   />
                 </div>
-                {plcType === 'modbus_rtu_over_tcp' && (
+                {isMultiStation && (
                   <div className="grid gap-2">
                     <Label>站号</Label>
                     <Input
                       type="number"
                       min="1"
                       max="247"
-                      value={newAddress.stationId || 1}
-                      onChange={(e) => setNewAddress(prev => ({ ...prev, stationId: parseInt(e.target.value) || 1 }))}
+                      value={newAddress.stationId ?? defaultStationId ?? 1}
+                      onChange={(e) => {
+                        const parsed = parseInt(e.target.value)
+                        setNewAddress(prev => ({ ...prev, stationId: Number.isNaN(parsed) ? (defaultStationId ?? 1) : parsed }))
+                      }}
                     />
                   </div>
                 )}
@@ -621,7 +633,7 @@ export function AddressConfig({ value, onChange, disabled = false, plcType = 'Mo
                       type: 'float',
                       unit: '',
                       description: '',
-                      stationId: 1,
+                      stationId: defaultStationId || 1,
                       scale: 1.0,
                     })
                     setScaleInputValue('1.0')
@@ -658,7 +670,7 @@ export function AddressConfig({ value, onChange, disabled = false, plcType = 'Mo
               <TableRow>
                 <TableHead>名称</TableHead>
                 <TableHead>地址</TableHead>
-                {plcType === 'modbus_rtu_over_tcp' && <TableHead>站号</TableHead>}
+                {isMultiStation && <TableHead>站号</TableHead>}
                 <TableHead>类型</TableHead>
                 <TableHead>单位</TableHead>
                 <TableHead>描述</TableHead>
@@ -681,6 +693,8 @@ export function AddressConfig({ value, onChange, disabled = false, plcType = 'Mo
                   onCopy={() => handleCopy(address)}
                   disabled={disabled}
                   plcType={plcType}
+                  isMultiStation={isMultiStation}
+                  defaultStationId={defaultStationId}
                 />
               ))}
             </TableBody>
@@ -711,6 +725,8 @@ interface AddressRowProps {
   onCopy: () => void
   disabled: boolean
   plcType?: string
+  isMultiStation?: boolean
+  defaultStationId?: number
 }
 
 /**
@@ -726,6 +742,8 @@ function AddressRow({
   onCopy,
   disabled,
   plcType,
+  isMultiStation = false,
+  defaultStationId = 1,
 }: AddressRowProps) {
   const [editData, setEditData] = useState<Partial<AddressConfig>>(address)
   const [editScaleInputValue, setEditScaleInputValue] = useState(String(address.scale ?? 1.0)) // 编辑时的独立显示值
@@ -763,14 +781,17 @@ function AddressRow({
             style={{visibility: 'visible', display: 'block'}}
           />
         </TableCell>
-        {plcType === 'modbus_rtu_over_tcp' && (
+        {isMultiStation && (
           <TableCell>
             <Input
               type="number"
               min="1"
               max="247"
-              value={editData.stationId || 1}
-              onChange={(e) => setEditData(prev => ({ ...prev, stationId: parseInt(e.target.value) || 1 }))}
+              value={editData.stationId ?? defaultStationId ?? 1}
+              onChange={(e) => {
+                const parsed = parseInt(e.target.value)
+                setEditData(prev => ({ ...prev, stationId: Number.isNaN(parsed) ? (defaultStationId ?? 1) : parsed }))
+              }}
               className="h-10 w-16"
             style={{visibility: 'visible', display: 'block'}}
             />
@@ -891,10 +912,10 @@ function AddressRow({
     <TableRow>
       <TableCell className="font-medium">{address.name}</TableCell>
       <TableCell className="font-mono">{address.address}</TableCell>
-      {plcType === 'modbus_rtu_over_tcp' && (
+      {isMultiStation && (
         <TableCell>
           <Badge variant="outline">
-            站号{address.stationId || 1}
+            站号{address.stationId ?? defaultStationId ?? 1}
           </Badge>
         </TableCell>
       )}

@@ -4,11 +4,11 @@ import axios, { AxiosInstance, AxiosResponse } from 'axios'
 // 当使用Nginx代理时，NEXT_PUBLIC_API_URL为/api，此时baseURL应为空
 // 当直连后端时，NEXT_PUBLIC_API_URL为完整URL，此时baseURL为该URL
 const envApiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
-// const API_BASE_URL = envApiUrl.startsWith('/') ? '' : envApiUrl
+const API_BASE_URL = envApiUrl.startsWith('/') ? envApiUrl : envApiUrl
 
 // 创建axios实例
 const apiClient: AxiosInstance = axios.create({
-  baseURL: envApiUrl,
+  baseURL: API_BASE_URL,
   timeout: 30000, // 增加超时时间到30秒
   headers: {
     'Content-Type': 'application/json',
@@ -48,12 +48,12 @@ apiClient.interceptors.response.use(
   },
   async (error) => {
     const config = error.config
-    
+
     // 初始化重试计数器
     if (!config.__retryCount) {
       config.__retryCount = 0
     }
-    
+
     // 检查是否应该重试
     const shouldRetry = (
       config.__retryCount < (config.retry || 3) &&
@@ -63,18 +63,18 @@ apiClient.interceptors.response.use(
         error.response.status === 408 // 请求超时
       )
     )
-    
+
     if (shouldRetry) {
       config.__retryCount += 1
-      
+
       // 等待重试延迟
       const delay = config.retryDelay || 1000
       await new Promise(resolve => setTimeout(resolve, delay * config.__retryCount))
-      
+
       // 重新发送请求
       return apiClient(config)
     }
-    
+
     // 处理网络错误
     if (!error.response) {
       error.code = 'NETWORK_ERROR'
@@ -83,18 +83,19 @@ apiClient.interceptors.response.use(
       // 处理HTTP错误状态码
       const status = error.response.status
       const data = error.response.data
-      
+
       switch (status) {
         case 401:
-          // Token过期或无效，清除认证状态
+          error.message = '登录已过期，请重新登录'
+          // 清除本地存储的token和用户信息
           if (typeof window !== 'undefined') {
             // 动态导入useAuthStore以避免循环依赖
             import('@/store/auth').then(({ useAuthStore }) => {
               useAuthStore.getState().logout()
             })
-            
-            // 跳转到登录页
-            window.location.href = '/login'
+
+            // 触发自定义事件，让组件处理路由跳转
+            window.dispatchEvent(new CustomEvent('auth:logout'))
           }
           break
         case 403:
@@ -118,7 +119,7 @@ apiClient.interceptors.response.use(
           error.message = data?.detail?.error || data?.message || error.message || '请求失败'
       }
     }
-    
+
     return Promise.reject(error)
   }
 )
@@ -185,6 +186,9 @@ export interface Device {
   last_collect_time?: string
   description?: string
   byte_order?: string
+  // 多站点模式标记与默认站号
+  is_multi_station?: boolean
+  default_station_id?: number
   created_at: string
   updated_at: string
   status?: 'online' | 'offline' | 'error' | 'connecting'
@@ -269,6 +273,9 @@ export interface DashboardStats {
   total_data_points: number
   recent_alerts: number
   user_group_name?: string
+  data_points_last_hour: number
+  anomalies_today: number
+  avg_response_time: number
 }
 
 // 登录请求类型
@@ -333,6 +340,9 @@ export interface CreateDeviceRequest {
   is_active?: boolean
   description?: string
   byte_order?: string
+  // 多站点字段（可选创建）
+  is_multi_station?: boolean
+  default_station_id?: number
 }
 
 // 更新设备请求类型
@@ -342,11 +352,14 @@ export interface UpdateDeviceRequest {
   protocol?: string
   ip_address?: string
   port?: number
-  addresses?: string
+  addresses?: any[] | string
   group_id?: number | null
   is_active?: boolean
   description?: string
   byte_order?: string
+  // 多站点字段（可选更新）
+  is_multi_station?: boolean
+  default_station_id?: number
 }
 
 // 数据查询参数类型

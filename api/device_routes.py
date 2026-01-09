@@ -12,11 +12,11 @@ from pydantic import BaseModel
 from loguru import logger
 from sqlalchemy.exc import IntegrityError
 
-from auth import get_current_user, get_admin_user, get_super_admin_user, check_group_permission, check_admin_permission
-from database import db_manager
-from models import Device, Group, CollectLog
+from core.auth import get_current_user, get_admin_user, get_super_admin_user, check_group_permission, check_admin_permission
+from core.database import db_manager
+from core.models import Device, Group, CollectLog
 try:
-    from plc_collector import PLCCollector
+    from core.collector import PLCCollector
     PLC_COLLECTOR_AVAILABLE = True
 except ImportError:
     PLC_COLLECTOR_AVAILABLE = False
@@ -28,7 +28,7 @@ except ImportError:
     SIMPLE_COLLECTOR_AVAILABLE = False
 
 # 创建路由器
-router = APIRouter(prefix="/api", tags=["devices"])
+router = APIRouter(tags=["devices"])
 
 # Pydantic 模型
 class DeviceCreateRequest(BaseModel):
@@ -43,6 +43,9 @@ class DeviceCreateRequest(BaseModel):
     byte_order: str = 'CDAB'
     description: Optional[str] = None
     is_active: bool = True
+    # 多站点模式：是否启用以及默认站号
+    is_multi_station: Optional[bool] = False
+    default_station_id: Optional[int] = 1
 
 class DeviceUpdateRequest(BaseModel):
     """设备更新请求模型"""
@@ -56,6 +59,9 @@ class DeviceUpdateRequest(BaseModel):
     byte_order: Optional[str] = None
     description: Optional[str] = None
     is_active: Optional[bool] = None
+    # 多站点模式相关字段（可选更新）
+    is_multi_station: Optional[bool] = None
+    default_station_id: Optional[int] = None
 
 class ApiResponse(BaseModel):
     """API响应模型"""
@@ -63,12 +69,12 @@ class ApiResponse(BaseModel):
     code: str = "SUCCESS"
 
 # 全局PLC采集器实例（在main.py中会被设置）
-plc_collector_instance = None
+collector_instance = None
 
-def set_plc_collector(collector: PLCCollector):
+def set_collector(collector: PLCCollector):
     """设置PLC采集器实例"""
-    global plc_collector_instance
-    plc_collector_instance = collector
+    global collector_instance
+    collector_instance = collector
 
 @router.get("/devices")
 async def get_devices(
@@ -165,7 +171,10 @@ async def create_device(
     device_data: DeviceCreateRequest,
     current_user: dict = Depends(get_admin_user)
 ):
-    """创建新设备"""
+    """创建新设备
+    - 支持多站点字段：`is_multi_station` 和 `default_station_id`
+    - 将 `addresses` 序列化为 JSON 字符串存储
+    """
     try:
         with db_manager.get_db() as db:
             # 检查分组是否存在
@@ -205,7 +214,9 @@ async def create_device(
                 group_id=device_data.group_id,
                 byte_order=device_data.byte_order,
                 description=device_data.description,
-                is_active=device_data.is_active
+                is_active=device_data.is_active,
+                is_multi_station=bool(device_data.is_multi_station or False),
+                default_station_id=int(device_data.default_station_id or 1)
             )
             
             db.add(device)
@@ -215,8 +226,8 @@ async def create_device(
             # 如果采集器存在，重新加载设备配置
             if SIMPLE_COLLECTOR_AVAILABLE:
                 simple_collector.reload_devices()
-            elif PLC_COLLECTOR_AVAILABLE and plc_collector_instance:
-                plc_collector_instance.reload_devices()
+            elif PLC_COLLECTOR_AVAILABLE and collector_instance:
+                collector_instance.reload_devices()
             
             return {
                 'success': True,
@@ -245,7 +256,10 @@ async def update_device(
     device_data: DeviceUpdateRequest,
     current_user: dict = Depends(get_admin_user)
 ):
-    """更新设备信息"""
+    """更新设备信息
+    - 支持更新多站点模式字段：`is_multi_station`、`default_station_id`
+    - 特殊处理 `addresses`：数组入库前转为 JSON 字符串
+    """
     try:
         with db_manager.get_db() as db:
             device = db.query(Device).filter(Device.id == device_id).first()
@@ -283,8 +297,8 @@ async def update_device(
             # 如果采集器存在，重新加载设备配置
             if SIMPLE_COLLECTOR_AVAILABLE:
                 simple_collector.reload_devices()
-            elif PLC_COLLECTOR_AVAILABLE and plc_collector_instance:
-                plc_collector_instance.reload_devices()
+            elif PLC_COLLECTOR_AVAILABLE and collector_instance:
+                collector_instance.reload_devices()
             
             return {
                 'message': '设备更新成功',
@@ -334,8 +348,8 @@ async def delete_device(
             # 如果采集器存在，重新加载设备配置
             if SIMPLE_COLLECTOR_AVAILABLE:
                 simple_collector.reload_devices()
-            elif PLC_COLLECTOR_AVAILABLE and plc_collector_instance:
-                plc_collector_instance.reload_devices()
+            elif PLC_COLLECTOR_AVAILABLE and collector_instance:
+                collector_instance.reload_devices()
             
             return {'message': '设备删除成功'}
             
@@ -389,8 +403,8 @@ async def get_device_status(
             if SIMPLE_COLLECTOR_AVAILABLE:
                 connection_status = simple_collector.get_device_status(device_id)
                 status_info.update(connection_status)
-            elif PLC_COLLECTOR_AVAILABLE and plc_collector_instance:
-                connection_status = plc_collector_instance.get_device_status(device_id)
+            elif PLC_COLLECTOR_AVAILABLE and collector_instance:
+                connection_status = collector_instance.get_device_status(device_id)
                 status_info['connection_status'] = connection_status
             
             return status_info
@@ -417,8 +431,8 @@ async def get_protocol_info(
     try:
         if SIMPLE_COLLECTOR_AVAILABLE:
             protocol_info = simple_collector.get_protocol_info()
-        elif PLC_COLLECTOR_AVAILABLE and plc_collector_instance:
-            protocol_info = plc_collector_instance.get_protocol_info()
+        elif PLC_COLLECTOR_AVAILABLE and collector_instance:
+            protocol_info = collector_instance.get_protocol_info()
         else:
             protocol_info = {
                 'modbus_available': False,

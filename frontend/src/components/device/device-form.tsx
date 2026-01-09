@@ -100,6 +100,16 @@ interface DeviceFormProps {
   loading?: boolean
 }
 
+/**
+ * DeviceForm 设备表单组件
+ * 负责创建设备与更新设备的表单交互，包含：
+ * - 基础信息（名称、分组、启用状态、描述）
+ * - 通信协议与网络配置（PLC类型、协议、IP、端口）
+ * - 采集地址配置（通过 AddressConfig 子组件管理）
+ * - 新增支持多站点模式字段：`is_multi_station` 与 `default_station_id`
+ *   - 当 PLC 类型为 `modbus_rtu_over_tcp` 时可启用多站点模式
+ *   - 默认站号用于在添加地址时为 `stationId` 提供默认值
+ */
 export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: DeviceFormProps) {
   const [activeTab, setActiveTab] = useState('basic')
   const [connectionTest, setConnectionTest] = useState<'idle' | 'testing' | 'success' | 'error'>('idle')
@@ -113,6 +123,8 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
     group_id: 1,
     is_active: true,
     description: '',
+    is_multi_station: false,
+    default_station_id: 1,
   })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -143,6 +155,8 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
         group_id: device.group_id || 1,
         is_active: device.is_active ?? true,
         description: device.description || '',
+        is_multi_station: device.is_multi_station ?? false,
+        default_station_id: device.default_station_id ?? 1,
       })
     } else {
       // 如果没有设备数据（新建模式），重置为默认值
@@ -156,6 +170,8 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
         group_id: 1,
         is_active: true,
         description: '',
+        is_multi_station: false,
+        default_station_id: 1,
       })
     }
     // 重置错误状态
@@ -178,6 +194,8 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
       group_id: 1,
       is_active: true,
       description: '',
+      is_multi_station: false,
+      default_station_id: 1,
     })
     setErrors({})
     setActiveTab('basic')
@@ -215,6 +233,10 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
     return Object.keys(newErrors).length === 0
   }
 
+  /**
+   * handleSubmit
+   * 表单提交处理：执行校验后调用外部 onSubmit 回调。
+   */
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     console.log('=== 表单提交开始 ===')
@@ -242,6 +264,10 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
     }
   }
 
+  /**
+   * handleAddressesChange
+   * 地址列表变更处理：同步 AddressConfig 子组件与父组件状态。
+   */
   const handleAddressesChange = (addresses: AddressConfigType[]) => {
     setFormData(prev => ({ ...prev, addresses }))
     if (errors.addresses) {
@@ -255,7 +281,7 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
     const newAddresses = templates.map((template, index) => ({
       ...template,
       id: `${Date.now()}_${index}`,
-      stationId: 1
+      stationId: formData.default_station_id || 1
     }))
 
     setFormData(prev => ({
@@ -267,6 +293,10 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
   }
 
   // 测试连接
+  /**
+   * testConnection
+   * 连接测试：校验 IP/端口后调用后端测试接口并显示结果。
+   */
   const testConnection = async () => {
     if (!formData.ip_address || !formData.port) {
       setErrors(prev => ({ ...prev, connection: '请先填写IP地址和端口' }))
@@ -322,6 +352,10 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
     }
   }
 
+  /**
+   * handleInputChange
+   * 通用输入更新：修改 formData 指定字段并清除对应错误提示。
+   */
   const handleInputChange = (field: keyof typeof formData, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }))
     if (errors[field]) {
@@ -434,21 +468,18 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
 
                       <div className="flex items-center justify-between p-4 rounded-2xl glass-surface-light border border-white/10">
                         <div className="flex items-center gap-3">
-                          <div className="flex items-center h-6 w-11 rounded-full bg-white/20 transition-colors duration-200 peer-checked:bg-accent/20 peer-checked:ring-1 peer-checked:ring-accent/30">
-                            <div className={`h-5 w-5 rounded-full bg-white shadow-lg transform transition-transform duration-200 ${
-                              formData.is_active ? 'translate-x-6 bg-accent' : 'translate-x-1'
-                            }`}></div>
-                          </div>
+                          <Switch
+                            id="is_active"
+                            checked={formData.is_active}
+                            onCheckedChange={(checked) => handleInputChange('is_active', checked)}
+                            className="h-7 w-12 data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-input"
+                            aria-label="启用设备"
+                          />
                           <div>
                             <Label htmlFor="is_active" className="text-sm font-semibold text-white cursor-pointer">启用设备</Label>
                             <p className="text-xs text-white/60">启动后将开始采集数据</p>
                           </div>
                         </div>
-                        <Switch
-                          id="is_active"
-                          checked={formData.is_active}
-                          onCheckedChange={(checked) => handleInputChange('is_active', checked)}
-                        />
                       </div>
                     </div>
 
@@ -567,7 +598,8 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
                           type="button"
                           onClick={testConnection}
                           disabled={connectionTest === 'testing' || !formData.ip_address || !formData.port}
-                          className="h-12 px-4 glass-btn flex-shrink-0 disabled:opacity-50"
+                          variant="outline"
+                          className="h-12 px-4 flex-shrink-0 disabled:opacity-50"
                         >
                           {connectionTest === 'testing' ? (
                             <>
@@ -607,6 +639,42 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
                     </div>
                   </div>
 
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div className="space-y-4">
+                      <Label htmlFor="is_multi_station" className="text-sm font-semibold text-white/80">
+                        启用多站点模式
+                      </Label>
+                      <div className="flex items-center gap-3">
+                        <Switch
+                          id="is_multi_station"
+                          checked={!!formData.is_multi_station}
+                          onCheckedChange={(checked) => handleInputChange('is_multi_station', checked)}
+                          className="h-7 w-12 data-[state=checked]:bg-emerald-600 data-[state=unchecked]:bg-input"
+                          aria-label="启用多站点模式"
+                        />
+                        <span className="text-sm text-white/70">
+                          {formData.is_multi_station ? '已启用' : '未启用'}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="space-y-4">
+                      <Label htmlFor="default_station_id" className="text-sm font-semibold text-white/80">
+                        默认站号
+                      </Label>
+                      <Input
+                        id="default_station_id"
+                        type="number"
+                        min="1"
+                        max="247"
+                        value={formData.default_station_id || 1}
+                        onChange={(e) => handleInputChange('default_station_id', parseInt(e.target.value) || 1)}
+                        placeholder="例如：1"
+                        className="h-12"
+                      />
+                      <p className="text-xs text-white/60">用于快速添加地址时的默认站号</p>
+                    </div>
+                  </div>
+
                   {/* 协议说明 */}
                   {currentProtocol && (
                     <div className="glass-card-light p-6 rounded-2xl animate-[fadeInUp_0.6s_ease-out]">
@@ -642,7 +710,8 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
                     <Button
                       type="button"
                       onClick={addAddressTemplate}
-                      className="glass-btn flex items-center gap-2"
+                      variant="outline"
+                      className="flex items-center gap-2"
                     >
                       <Plus className="h-4 w-4" />
                       添加常用地址
@@ -671,6 +740,8 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
                     onChange={handleAddressesChange}
                     disabled={loading}
                     plcType={formData.plc_type}
+                    isMultiStation={!!formData.is_multi_station}
+                    defaultStationId={formData.default_station_id || 1}
                   />
                 </div>
               </div>
@@ -687,7 +758,7 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
                 onCancel()
               }}
               disabled={loading}
-              className="glass-btn font-semibold"
+              variant="outline"
             >
               取消
             </Button>
@@ -695,7 +766,7 @@ export function DeviceForm({ device, groups, onSubmit, onCancel, loading }: Devi
               type="button"
               disabled={loading}
               onClick={handleSubmit}
-              className="glass-btn-primary font-semibold"
+              variant="glass"
             >
               {loading ? (
                 <div className="flex items-center gap-2">

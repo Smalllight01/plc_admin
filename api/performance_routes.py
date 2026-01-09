@@ -13,12 +13,12 @@ from loguru import logger
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
-from auth import get_current_user
-from database import db_manager
-from models import Device, User, Group
+from core.auth import get_current_user
+from core.database import db_manager
+from core.models import Device, User, Group
 
 # 创建路由器
-router = APIRouter(prefix="/api/performance", tags=["performance"])
+router = APIRouter(prefix="/performance", tags=["performance"])
 
 # Pydantic 模型
 class ApiResponse(BaseModel):
@@ -394,7 +394,7 @@ async def _calculate_device_performance(
     try:
         # 获取采集日志统计
         with db_manager.get_db() as db:
-            from models import CollectLog
+            from core.models import CollectLog
             
             # 查询采集日志
             logs = db.query(CollectLog).filter(
@@ -428,13 +428,13 @@ async def _calculate_device_performance(
             )
             connection_uptime = min(100, connection_uptime)  # 限制在100%以内
             
-        # 获取InfluxDB数据统计
+        # 获取PostgreSQL数据统计
         try:
-            influx_stats = db_manager.query_statistics(
+            pg_stats = db_manager.query_statistics(
                 device.id, start_time, end_time
             )
             
-            total_data_points = influx_stats.get('total_points', 0) if influx_stats else 0
+            total_data_points = pg_stats.get('total_points', 0) if pg_stats else 0
             
             # 获取异常数据统计
             anomalies = db_manager.query_anomalies(
@@ -446,7 +446,7 @@ async def _calculate_device_performance(
             data_anomalies = len(anomalies) if anomalies else 0
             
         except Exception as e:
-            logger.warning(f"获取InfluxDB统计数据失败: {e}")
+            logger.warning(f"获取PostgreSQL统计数据失败: {e}")
             total_data_points = 0
             data_anomalies = 0
         

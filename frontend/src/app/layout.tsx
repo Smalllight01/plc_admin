@@ -3,8 +3,7 @@ import { Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { Toaster } from '@/components/ui/toaster'
 import { Providers } from './providers'
-import { AuthGuard } from '@/components/auth/auth-guard'
-import { MainLayout } from '@/components/layout/main-layout'
+import { LayoutWrapper } from '@/components/layout/layout-wrapper'
 
 // 优化字体配置 - 主字体用于界面，等宽字体用于数据和代码
 const inter = Inter({
@@ -35,11 +34,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="zh-CN" className={`${inter.variable} ${jetbrainsMono.variable} dark`}>
-      <body className="font-sans antialiased bg-gradient-surface">
+      <body className="font-sans antialiased min-h-screen bg-background text-foreground selection:bg-primary/30 selection:text-primary-foreground">
         <Providers>
-          <AuthGuard>
+          <LayoutWrapper>
             {children}
-          </AuthGuard>
+          </LayoutWrapper>
           <Toaster />
         </Providers>
       </body>

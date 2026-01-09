@@ -35,16 +35,24 @@ export const authService = {
    * @returns 登录响应
    */
   async login(credentials: LoginRequest): Promise<LoginResponse> {
-    const response = await apiClient.post<ApiResponse<LoginResponse>>('/api/auth/login', credentials)
-    console.log(response)
-    return response.data.data!
+    // 强制使用 /api/auth/login，确保请求路径正确
+    // 如果 apiClient 的 baseURL 是 /api，则会自动拼接为 /api/auth/login
+    // 如果 apiClient 的 baseURL 是 /，则会拼接为 /api/auth/login
+    // 这种写法能兼容这两种情况
+    const response = await apiClient.post<ApiResponse<LoginResponse>>('/auth/login', credentials)
+    // 后端返回的是 ApiResponse 结构，真正的数据在 response.data.data 中
+    if (response.data.data) {
+        return response.data.data
+    }
+    // 兼容处理：如果后端直接返回了 LoginResponse（没有包装）
+    return response.data as unknown as LoginResponse
   },
 
   /**
    * 用户登出
    */
   async logout(): Promise<void> {
-    await apiClient.post('/api/auth/logout')
+    await apiClient.post('/auth/logout')
   },
 
   /**
@@ -52,7 +60,7 @@ export const authService = {
    * @returns 用户信息
    */
   async getCurrentUser(): Promise<User> {
-    const response = await apiClient.get<ApiResponse<User>>('/api/auth/me')
+    const response = await apiClient.get<ApiResponse<User>>('/auth/me')
     return response.data.data!
   },
 
@@ -61,7 +69,7 @@ export const authService = {
    * @param data 密码修改数据
    */
   async changePassword(data: ChangePasswordRequest): Promise<void> {
-    await apiClient.post('/api/auth/change-password', data)
+    await apiClient.post('/auth/change-password', data)
   },
 }
 
@@ -95,7 +103,7 @@ export const userService = {
     }
     
     const response = await apiClient.get<ApiResponse<{users: User[], total: number, page: number, per_page: number}>>(
-      `/api/users?${queryParams.toString()}`
+      `/users?${queryParams.toString()}`
     )
     const backendData = response.data.data!
     // 转换后端数据格式为前端期望的 PaginatedResponse 格式
@@ -114,7 +122,7 @@ export const userService = {
    * @returns 用户信息
    */
   async getUser(id: number): Promise<User> {
-    const response = await apiClient.get<ApiResponse<User>>(`/api/users/${id}`)
+    const response = await apiClient.get<ApiResponse<User>>(`/users/${id}`)
     return response.data.data!
   },
 
@@ -124,7 +132,7 @@ export const userService = {
    * @returns 创建的用户
    */
   async createUser(data: CreateUserRequest): Promise<User> {
-    const response = await apiClient.post<ApiResponse<User>>('/api/users', data)
+    const response = await apiClient.post<ApiResponse<User>>('/users', data)
     return response.data.data!
   },
 
@@ -135,7 +143,7 @@ export const userService = {
    * @returns 更新后的用户
    */
   async updateUser(id: number, data: UpdateUserRequest): Promise<User> {
-    const response = await apiClient.put<ApiResponse<User>>(`/api/users/${id}`, data)
+    const response = await apiClient.put<ApiResponse<User>>(`/users/${id}`, data)
     return response.data.data!
   },
 
@@ -144,7 +152,7 @@ export const userService = {
    * @param id 用户ID
    */
   async deleteUser(id: number): Promise<void> {
-    await apiClient.delete(`/api/users/${id}`)
+    await apiClient.delete(`/users/${id}`)
   },
 
   /**
@@ -153,7 +161,7 @@ export const userService = {
    * @param newPassword 新密码
    */
   async resetPassword(id: number, newPassword: string): Promise<void> {
-    await apiClient.post(`/api/users/${id}/reset-password`, { new_password: newPassword })
+    await apiClient.post(`/users/${id}/reset-password`, { new_password: newPassword })
   },
 }
 
@@ -167,7 +175,7 @@ export const groupService = {
    * @returns 分组列表
    */
   async getGroups(params?: GroupQueryParams): Promise<PaginatedResponse<Group>> {
-    const response = await apiClient.get<ApiResponse<PaginatedResponse<Group>>>('/api/groups', {
+    const response = await apiClient.get<ApiResponse<PaginatedResponse<Group>>>('/groups', {
       params
     })
     return response.data.data!
@@ -179,7 +187,7 @@ export const groupService = {
    * @returns 分组信息
    */
   async getGroup(id: number): Promise<Group> {
-    const response = await apiClient.get<ApiResponse<Group>>(`/api/groups/${id}`)
+    const response = await apiClient.get<ApiResponse<Group>>(`/groups/${id}`)
     return response.data.data!
   },
 
@@ -189,7 +197,7 @@ export const groupService = {
    * @returns 创建的分组
    */
   async createGroup(data: CreateGroupRequest): Promise<Group> {
-    const response = await apiClient.post<ApiResponse<Group>>('/api/groups', data)
+    const response = await apiClient.post<ApiResponse<Group>>('/groups', data)
     return response.data.data!
   },
 
@@ -200,7 +208,7 @@ export const groupService = {
    * @returns 更新后的分组
    */
   async updateGroup(id: number, data: UpdateGroupRequest): Promise<Group> {
-    const response = await apiClient.put<ApiResponse<Group>>(`/api/groups/${id}`, data)
+    const response = await apiClient.put<ApiResponse<Group>>(`/groups/${id}`, data)
     return response.data.data!
   },
 
@@ -209,7 +217,7 @@ export const groupService = {
    * @param id 分组ID
    */
   async deleteGroup(id: number): Promise<void> {
-    await apiClient.delete(`/api/groups/${id}`)
+    await apiClient.delete(`/groups/${id}`)
   },
 }
 
@@ -231,7 +239,7 @@ export const deviceService = {
   } = {}): Promise<PaginatedResponse<Device>> {
     try {
       const { page = 1, page_size = 10, search, status, group_id } = options;
-      let url = `/api/devices?page=${page}&page_size=${page_size}`
+      let url = `/devices?page=${page}&page_size=${page_size}`
       if (search) {
         url += `&search=${encodeURIComponent(search)}`
       }
@@ -263,7 +271,7 @@ export const deviceService = {
    * @returns 设备信息
    */
   async getDevice(id: number): Promise<Device> {
-    const response = await apiClient.get<ApiResponse<Device>>(`/api/devices/${id}`)
+    const response = await apiClient.get<ApiResponse<Device>>(`/devices/${id}`)
     return response.data.data!
   },
 
@@ -273,6 +281,7 @@ export const deviceService = {
    * @returns 创建的设备
    */
   async createDevice(data: CreateDeviceRequest): Promise<Device> {
+    // 函数说明：创建设备时整合多站点字段并规范 addresses 格式
     console.log('deviceService.createDevice 被调用，原始数据:', data)
     // 转换前端字段名到后端期望的字段名
     const backendData = {
@@ -284,10 +293,14 @@ export const deviceService = {
       addresses: typeof data.addresses === 'string' ? JSON.parse(data.addresses) : data.addresses, // 确保发送数组而不是JSON字符串
       group_id: data.group_id || 1, // 如果没有选择分组，默认使用分组1
       description: data.description || '',
-      is_active: data.is_active !== undefined ? data.is_active : true
+      is_active: data.is_active !== undefined ? data.is_active : true,
+      byte_order: data.byte_order || 'CDAB',
+      // 多站点字段：按需传递（后端有默认值，前端显式传更清晰）
+      is_multi_station: data.is_multi_station ?? false,
+      default_station_id: data.default_station_id ?? 1
     }
     console.log('发送到后端的数据:', backendData)
-    const response = await apiClient.post<ApiResponse<Device>>('/api/devices', backendData)
+    const response = await apiClient.post<ApiResponse<Device>>('/devices', backendData)
     console.log('API响应:', response.data)
     return response.data.data!
   },
@@ -299,12 +312,13 @@ export const deviceService = {
    * @returns 更新后的设备
    */
   async updateDevice(id: number, data: UpdateDeviceRequest): Promise<Device> {
+    // 函数说明：更新设备时确保 addresses 为数组并透传多站点字段
     // 处理addresses字段，确保发送数组格式
     const backendData = {
       ...data,
       addresses: data.addresses && typeof data.addresses === 'string' ? JSON.parse(data.addresses) : data.addresses
     }
-    const response = await apiClient.put<ApiResponse<Device>>(`/api/devices/${id}`, backendData)
+    const response = await apiClient.put<ApiResponse<Device>>(`/devices/${id}`, backendData)
     return response.data.data!
   },
 
@@ -313,7 +327,7 @@ export const deviceService = {
    * @param id 设备ID
    */
   async deleteDevice(id: number): Promise<void> {
-    await apiClient.delete(`/api/devices/${id}`)
+    await apiClient.delete(`/devices/${id}`)
   },
 
   /**
@@ -322,7 +336,7 @@ export const deviceService = {
    * @returns 设备状态
    */
   async getDeviceStatus(id: number): Promise<DeviceStatus> {
-    const response = await apiClient.get<ApiResponse<DeviceStatus>>(`/api/devices/${id}/status`)
+    const response = await apiClient.get<ApiResponse<DeviceStatus>>(`/devices/${id}/status`)
     return response.data.data!
   },
 
@@ -339,7 +353,7 @@ export const deviceService = {
     perPage: number = 10
   ): Promise<PaginatedResponse<CollectLog>> {
     const response = await apiClient.get<ApiResponse<PaginatedResponse<CollectLog>>>(
-      `/api/devices/${id}/logs?page=${page}&per_page=${perPage}`
+      `/devices/${id}/logs?page=${page}&per_page=${perPage}`
     )
     return response.data.data!
   },
@@ -350,7 +364,7 @@ export const deviceService = {
    * @returns 采集地址列表
    */
   async getDeviceAddresses(id: number): Promise<string[]> {
-    const response = await apiClient.get<ApiResponse<string[]>>(`/api/data/addresses/${id}`)
+    const response = await apiClient.get<ApiResponse<string[]>>(`/data/addresses/${id}`)
     return response.data.data!
   },
 
@@ -359,7 +373,7 @@ export const deviceService = {
    * @returns 所有设备状态信息
    */
   async getAllDeviceStatus(): Promise<Record<number, any>> {
-    const response = await apiClient.get<ApiResponse<Record<number, any>>>('/api/devices/status')
+    const response = await apiClient.get<ApiResponse<Record<number, any>>>('/devices/status')
     return response.data.data!
   },
 
@@ -380,10 +394,21 @@ export const deviceService = {
       siemens_available: boolean
       supported_protocols: string[]
       total_protocols: number
-    }>>('/api/devices/protocol-info')
+    }>>('/devices/protocol-info')
     return response.data.data!
   },
+
+  /**
+   * 扫描所有设备状态
+   * @returns 扫描结果
+   */
+  async scanAllDevices(): Promise<any> {
+    const response = await apiClient.post('/devices/scan')
+    return response.data
+  },
 }
+
+const realtimeCache = new Map<string, Promise<any>>()
 
 /**
  * 数据查询API服务
@@ -409,29 +434,43 @@ export const dataService = {
     })
     
     const response = await apiClient.get<ApiResponse<any>>(
-      `/api/data/points?${searchParams.toString()}`
+      `/data/points?${searchParams.toString()}`
     )
     return response.data.data!
   },
 
   /**
-   * 获取实时数据
+   * 获取实时数据：支持设备级请求去重与短时窗口复用，优化多组件绑定同设备的性能
    * @param params 查询参数
    * @returns 实时数据列表
    */
   async getRealtimeData(params: DataQueryParams = {}): Promise<any> {
+    const devKey = params?.device_id !== undefined ? Number(params.device_id) : -1
+    const win = Date.now()
+    const cacheKey = devKey > 0 ? `realtime:${devKey}:${Math.floor(win/150)}` : `realtime:-1:${Math.floor(win/150)}`
+
     const searchParams = new URLSearchParams()
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined) {
         searchParams.append(key, value.toString())
       }
     })
-    
-    const response = await apiClient.get<ApiResponse<any>>(
-      `/api/data/realtime?${searchParams.toString()}`
-    )
-    console.log(response.data.data)
-    return response.data.data!
+    searchParams.append('refresh', Date.now().toString())
+
+    if (devKey > 0 && realtimeCache.has(cacheKey)) {
+      return await realtimeCache.get(cacheKey)!
+    }
+
+    const promise = apiClient
+      .get<ApiResponse<any>>(`/data/realtime?${searchParams.toString()}`)
+      .then((response) => response.data.data!)
+
+    if (devKey > 0) {
+      realtimeCache.set(cacheKey, promise)
+      promise.finally(() => realtimeCache.delete(cacheKey))
+    }
+
+    return await promise
   },
 
   /**
@@ -448,7 +487,7 @@ export const dataService = {
     })
     
     const response = await apiClient.get<ApiResponse<HistoryData[]>>(
-      `/api/data/history?${searchParams.toString()}`
+      `/data/history?${searchParams.toString()}`
     )
     return response.data.data!
   },
@@ -467,7 +506,7 @@ export const dataService = {
     })
     
     const response = await apiClient.get(
-      `/api/data/statistics?${searchParams.toString()}`
+      `/data/statistics?${searchParams.toString()}`
     )
     
     // 后端返回格式: {statistics: [...], timestamp: ...}
@@ -499,9 +538,26 @@ export const dataService = {
     })
     
     const response = await apiClient.get(
-      `/api/data/anomalies?${searchParams.toString()}`
+      `/data/anomalies?${searchParams.toString()}`
     )
-    
+
+    return response.data
+  },
+
+  /**
+   * 生成分析报告
+   * @param params 报告参数
+   * @returns 报告生成结果
+   */
+  async generateReport(params: {
+    type: string;
+    time_range?: string;
+    format?: string;
+    device_id?: number;
+    group_id?: number;
+    analysis_mode?: string;
+  }): Promise<any> {
+    const response = await apiClient.post<ApiResponse<any>>('/data/export-report', params)
     return response.data
   },
 }
@@ -530,7 +586,7 @@ export const settingsService = {
    */
   async getSystemSettings(): Promise<any> {
     try {
-      const response = await apiClient.get<ApiResponse<any>>('/api/settings')
+      const response = await apiClient.get<ApiResponse<any>>('/settings')
       return response.data?.data || null
     } catch (error) {
       console.error('API调用失败:', error)
@@ -544,7 +600,7 @@ export const settingsService = {
    * @returns 更新结果
    */
   async updateSystemSettings(settings: any): Promise<any> {
-    const response = await apiClient.put<ApiResponse<any>>('/api/settings', settings)
+    const response = await apiClient.put<ApiResponse<any>>('/settings', settings)
     return response.data.data!
   },
 
@@ -560,8 +616,61 @@ export const dashboardService = {
    * @returns 仪表板统计数据
    */
   async getDashboardStats(): Promise<DashboardStats> {
-    const response = await apiClient.get<ApiResponse<DashboardStats>>('/api/dashboard/stats')
+    const response = await apiClient.get<ApiResponse<DashboardStats>>('/dashboard/stats')
     return response.data.data!
+  },
+
+  /**
+   * 获取仪表板时序数据
+   * @param time_range 时间范围：'10m' | '30m' | '1h' | '24h' | '7d' | '30d'
+   * @returns 包含series与bucket的时序响应数据
+   */
+  async getDashboardTimeseries(time_range: string = '24h'): Promise<{ time_range: string; bucket: string; series: { timestamp: string; data_points: number; avg_response_time: number; }[] }>{
+    const response = await apiClient.get<ApiResponse<any>>('/dashboard/timeseries', {
+      params: { time_range }
+    })
+    return response.data.data!
+  },
+
+  /**
+   * 扫描所有设备状态
+   * @returns 扫描结果
+   */
+  async scanAllDevices(): Promise<any> {
+    const response = await apiClient.post('/devices/scan')
+    return response.data
+  },
+
+  /**
+   * 生成报告
+   * @param params 报告参数
+   * @returns 报告生成结果
+   */
+  async generateReport(params: {
+    type: string;
+    time_range?: string;
+    format?: string;
+    device_id?: number;
+    group_id?: number;
+  }): Promise<any> {
+    const response = await apiClient.post<ApiResponse<any>>('/data/export-report', params)
+    return response.data
+  },
+
+  /**
+   * 导出统计数据
+   * @param params 导出参数
+   * @returns 导出结果
+   */
+  async exportReport(params: {
+    type?: string;
+    format?: string;
+    time_range?: string;
+    device_id?: number;
+    group_id?: number;
+  }): Promise<any> {
+    const response = await apiClient.post<ApiResponse<any>>('/data/export', params)
+    return response.data
   },
 }
 
